@@ -62,6 +62,38 @@ CONDITION_BANNERS = {
 }
 
 
+def get_screen_covering_size():
+    """Returns desktop dimensions so a standard window covers the screen and can be minimized."""
+    try:
+        sizes = pygame.display.get_desktop_sizes()
+        if sizes and len(sizes[0]) == 2:
+            return int(sizes[0][0]), int(sizes[0][1])
+    except Exception:
+        pass
+
+    info = pygame.display.Info()
+    if info.current_w > 0 and info.current_h > 0:
+        return int(info.current_w), int(info.current_h)
+    return 1280, 800
+
+
+def focus_pygame_window():
+    """Brings the Pygame window into foreground focus so no initial click is required."""
+    pygame.event.pump()
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            wm_info = pygame.display.get_wm_info()
+            hwnd = wm_info.get("window")
+            if hwnd:
+                user32 = ctypes.windll.user32
+                user32.ShowWindow(hwnd, 9)  # SW_RESTORE if needed
+                user32.SetForegroundWindow(hwnd)
+        except Exception:
+            pass
+
+
 def write_data_dictionary():
     os.makedirs(BEHAVIORAL_DIR, exist_ok=True)
     text = """DATA DICTIONARY — BEHAVIORAL EXPERIMENT (Section 4.2 & Section 6.2.1)
@@ -548,8 +580,6 @@ def save_overall_summaries():
             merged_subj = _upsert_by_keys(existing_subj, pd.DataFrame(subj_new_rows), subj_keys)
             merged_subj.to_csv(subj_out, index=False)
 
-    # Collect all per-subject overall summary files on disk so resuming/restarting
-    # never drops previously saved subjects or conditions.
     per_subj_files = [
         os.path.join(BEHAVIORAL_DIR, fname)
         for fname in sorted(os.listdir(BEHAVIORAL_DIR))
@@ -589,7 +619,6 @@ def save_overall_summaries():
     )
     merged_all_subjects = _upsert_by_keys(existing_non_mean, combined_subj_df, subj_keys)
 
-    # Refresh MEAN_ALL_SUBJECTS rows cleanly while keeping all per-subject rows intact
     final_all = pd.concat([merged_all_subjects, mean_across_subjects], ignore_index=True)
     final_all.to_csv(combined_out, index=False)
 
@@ -619,11 +648,14 @@ def main():
     )
 
     pygame.init()
-    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    win_w, win_h = get_screen_covering_size()
+    screen = pygame.display.set_mode((win_w, win_h))
     pygame.display.set_caption("Rapid Object Categorization Task (HMAX Behavioral)")
-    font = pygame.font.SysFont("arial", 28)
-    small_font = pygame.font.SysFont("arial", 20)
-    fix_font = pygame.font.SysFont("arial", 48, bold=True)
+    focus_pygame_window()
+
+    font = pygame.font.SysFont("arial", 36, bold=True)
+    small_font = pygame.font.SysFont("arial", 26, bold=True)
+    fix_font = pygame.font.SysFont("arial", 64, bold=True)
 
     rng = np.random.default_rng(12345)
 
@@ -643,6 +675,7 @@ def main():
         ],
     )
     pygame.display.flip()
+    focus_pygame_window()
     wait_for_space()
 
     w, h = screen.get_size()
