@@ -159,9 +159,6 @@ def scan_directory_tree(data_root=DATA_ROOT):
     df = pd.DataFrame(records)
     assert len(df) > 0, f"No images found under '{data_root}/{{train,test}}/{{group}}/{{animal,non-animal}}'."
     return df
-
-
-def sample_group_trials(pool_df, grp, n_trials, rng):
     """Samples n_trials from a single group, mixing animal and non-animal images randomly."""
     grp_df = pool_df[pool_df["group"] == grp]
     assert len(grp_df) > 0, f"No images available for group '{grp}'."
@@ -189,9 +186,6 @@ def sample_group_trials(pool_df, grp, n_trials, rng):
         combined = pd.concat([combined, pool_df.loc[extra_idx]], ignore_index=True)
 
     return combined.sample(frac=1.0, random_state=int(rng.integers(0, 1_000_000))).reset_index(drop=True)
-
-
-def build_balanced_manifest(seed=42):
     """Builds 12 blocks of 120 trials (30 per group per block; randomized animal/non-animal)."""
     df = scan_directory_tree(DATA_ROOT)
     rng = np.random.default_rng(seed)
@@ -529,100 +523,6 @@ def save_and_format_block_summary(subject_id, block_df, block_num, condition):
     display_lines = lines + ["", "Take a short rest. Press SPACE to continue."]
     return display_lines
 
-
-def _upsert_by_keys(existing_df, updates_df, keys):
-    """Updates matching rows by `keys` and appends new keys without discarding prior records."""
-    if existing_df is None or len(existing_df) == 0:
-        return updates_df.copy()
-    if updates_df is None or len(updates_df) == 0:
-        return existing_df.copy()
-
-    combined = pd.concat([existing_df, updates_df], ignore_index=True)
-    combined = combined.drop_duplicates(subset=keys, keep="last").reset_index(drop=True)
-    return combined
-
-
-def save_overall_summaries():
-    """Updates {subject_id}_overall_summary.csv and all_subjects_overall_summary.csv incrementally."""
-    if not os.path.exists(OUTPUT_CSV):
-        return
-
-    df = pd.read_csv(OUTPUT_CSV)
-    df = df.drop_duplicates(subset=["subject_id", "block", "trial", "stimulus_id"], keep="last")
-
-    test_df = df[df["model_split"] == "test"].copy()
-    if len(test_df) == 0:
-        return
-
-    report_categories = ["All Images", "Head", "Near-Body", "Middle-Body", "Far-Body"]
-    subj_keys = ["subject_id", "condition", "category"]
-
-    for subj, subj_df in test_df.groupby("subject_id"):
-        subj_new_rows = []
-        for cond in CONDITIONS_ORDER:
-            cond_df = subj_df[subj_df["condition"] == cond]
-            if len(cond_df) == 0:
-                continue
-            for cat in report_categories:
-                sub = cond_df if cat == "All Images" else cond_df[cond_df["category"] == cat]
-                if len(sub) > 0:
-                    stats = compute_group_stats(sub)
-                    subj_new_rows.append({
-                        "subject_id": subj,
-                        "condition": cond,
-                        "category": cat,
-                        **stats,
-                    })
-
-        if subj_new_rows:
-            subj_out = os.path.join(BEHAVIORAL_DIR, f"{subj}_overall_summary.csv")
-            existing_subj = pd.read_csv(subj_out) if os.path.exists(subj_out) else None
-            merged_subj = _upsert_by_keys(existing_subj, pd.DataFrame(subj_new_rows), subj_keys)
-            merged_subj.to_csv(subj_out, index=False)
-
-    per_subj_files = [
-        os.path.join(BEHAVIORAL_DIR, fname)
-        for fname in sorted(os.listdir(BEHAVIORAL_DIR))
-        if fname.endswith("_overall_summary.csv") and fname != "all_subjects_overall_summary.csv"
-    ]
-    if not per_subj_files:
-        return
-
-    all_subj_frames = [pd.read_csv(p) for p in per_subj_files]
-    combined_subj_df = pd.concat(all_subj_frames, ignore_index=True)
-    combined_subj_df = combined_subj_df[combined_subj_df["subject_id"] != "MEAN_ALL_SUBJECTS"]
-    combined_subj_df = combined_subj_df.drop_duplicates(subset=subj_keys, keep="last").reset_index(drop=True)
-
-    mean_across_subjects = (
-        combined_subj_df.groupby(["condition", "category"], as_index=False)
-        .agg(
-            n_subjects=("subject_id", "nunique"),
-            mean_accuracy_pct=("accuracy_pct", "mean"),
-            sd_accuracy_pct=("accuracy_pct", "std"),
-            mean_rt_ms=("rt_mean_ms", "mean"),
-            sd_rt_ms=("rt_mean_ms", "std"),
-            mean_conf_100=("conf_mean_100", "mean"),
-            sd_conf_100=("conf_mean_100", "std"),
-            mean_conf_norm=("conf_mean_norm", "mean"),
-            sd_conf_norm=("conf_mean_norm", "std"),
-        )
-        .round(4)
-    )
-    mean_across_subjects["subject_id"] = "MEAN_ALL_SUBJECTS"
-
-    combined_out = os.path.join(BEHAVIORAL_DIR, "all_subjects_overall_summary.csv")
-    existing_all = pd.read_csv(combined_out) if os.path.exists(combined_out) else None
-    existing_non_mean = (
-        existing_all[existing_all["subject_id"] != "MEAN_ALL_SUBJECTS"]
-        if existing_all is not None and len(existing_all) > 0
-        else None
-    )
-    merged_all_subjects = _upsert_by_keys(existing_non_mean, combined_subj_df, subj_keys)
-
-    final_all = pd.concat([merged_all_subjects, mean_across_subjects], ignore_index=True)
-    final_all.to_csv(combined_out, index=False)
-
-
 def main():
     os.makedirs(BEHAVIORAL_DIR, exist_ok=True)
     write_data_dictionary()
@@ -631,9 +531,9 @@ def main():
         manifest = pd.read_csv(MANIFEST_PATH)
         expected_cols = {"block", "condition", "filepath", "true_label", "category"}
         if not expected_cols.issubset(manifest.columns):
-            manifest = build_balanced_manifest(seed=42)
+            print(f"Warning: Manifest at {MANIFEST_PATH} is missing expected columns. Rebuild the manifest from prepare_splits.py.")
     else:
-        manifest = build_balanced_manifest(seed=42)
+        print(f"Warning: Manifest at {MANIFEST_PATH} is missing. Rebuild the manifest from prepare_splits.py.")
 
     max_block = int(manifest["block"].max())
 
@@ -769,7 +669,6 @@ def main():
         display_lines = save_and_format_block_summary(
             subject_id, pd.DataFrame(block_records), block_num, block_condition
         )
-        save_overall_summaries()
 
         print("\n".join(display_lines))
         screen.fill(BG_GRAY)
