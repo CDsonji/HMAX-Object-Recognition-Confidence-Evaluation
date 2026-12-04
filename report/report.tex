@@ -1,0 +1,692 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\title{Analysis of HMAX Model for Object Recognition Task and Evaluation of a Confidence Metric}
+\author{Souroosh Najafi - 402100559 \\ Department of Electrical / Computer Engineering, Sharif University of Technology}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Rapid visual categorization relies on hierarchical feedforward processing along the ventral visual stream, yet how computational models compare with human decision-making and metacognitive confidence under challenging viewing conditions remains an open question. In this project, we combine a masked psychophysics experiment with a biologically inspired HMAX model to evaluate animal versus non-animal categorization across four object-scale categories (\textit{Head}, \textit{Near-Body}, \textit{Middle-Body}, and \textit{Far-Body}) and three visual conditions (\textit{original}, \textit{noise}, and \textit{rotation}). Human participants performed rapid trials consisting of fixation, brief stimulus presentation, inter-stimulus interval, pixel-scrambled masking, two-alternative choice with reaction time recording, and trial-by-trial confidence ratings on a $0$--$100$ scale. In parallel, C2 representations were extracted from the HMAX model under matched stimulus parameters and classified using Support Vector Machines (SVM) and a Multi-Layer Perceptron (MLP), both before and after Principal Component Analysis (PCA) retaining at least $95\%$ of variance. We compare classification accuracy, area under the ROC curve (AUC), response times, and confidence metrics---defined as $C_{\text{model}} = \max\{P_0(x), P_1(x)\}$ for the classifiers and $C_{\text{human}} = R_i / 100$ for participants---across conditions, categories, and correctness outcomes. Across two subjects, mean human accuracy and normalized confidence reached $89.17\%$ and $0.9304$ under original test trials, shifting to $79.79\%$ and $0.9307$ under noise and $78.96\%$ and $0.9284$ under rotation, while SVM achieved the highest normal-test performance on full C2 features ($82.78\%$ accuracy, $0.9153$ AUC) and PCA-reduced MLP achieved the highest overall accuracy and AUC ($83.06\%$ accuracy, $0.9171$ AUC). These results highlight how visual degradation and dimensionality reduction shape recognition performance and decision confidence across biological and computational systems.
+\end{abstract}
+\newpage
+% =========================================================================
+\section{Behavioral Task}
+% =========================================================================
+\subsection{Task Paradigm and Trial Distribution Procedure}
+The experiment manifest and trial splits are constructed from the image directory hierarchy (\texttt{data/\{train,test\}/\{closebody,farbody,heads,mediumbody\}/\{animal,non-animal\}}) and mapped to four object-scale categories: \textit{Head} (\texttt{heads}), \textit{Near-Body} (\texttt{closebody}), \textit{Middle-Body} (\texttt{mediumbody}), and \textit{Far-Body} (\texttt{farbody}), with binary ground-truth labels (\textit{Animal} vs.\ \textit{Non-Animal}). Each block comprises $120$ trials ($30$ trials per scale category), balanced across \textit{Animal} and \textit{Non-Animal} images and randomly shuffled prior to presentation. Across the full $12$-block session ($1{,}440$ trials total), blocks $1$--$5$ ($600$ trials) draw from the training pool under the \textit{original} condition, blocks $6$--$8$ ($360$ trials) draw from the test pool under the \textit{original} condition, blocks $9$--$10$ ($240$ trials) present test images with deterministic per-trial Gaussian noise (\texttt{noise\_seed}, zero-mean noise with $\sigma = 45$ clipped to $[0, 255]$), and blocks $11$--$12$ ($240$ trials) present test images rotated by manifest-specified angles (\texttt{rotation\_deg} in $[-180^\circ, 180^\circ]$ with bilinear interpolation and gray fill value $128$).
+
+In \texttt{behavioral\_task.py}, each trial presents a $256 \times 256$ grayscale image scaled to $512 \times 512$ on a neutral gray background ($128$) following a rapid masked sequence: (1) a central fixation cross (\texttt{+}) for $500\text{ ms}$, (2) target stimulus presentation for $20\text{ ms}$, (3) a blank gray inter-stimulus interval (ISI) for $30\text{ ms}$, and (4) a pixel-scrambled mask generated from the stimulus for $80\text{ ms}$. Participants then make a two-alternative forced choice (\textit{Animal} via Left Arrow, \textit{Non-Animal} via Right Arrow; timeout $3000\text{ ms}$) with decision reaction time ($\text{RT}$) recorded in milliseconds, followed immediately by a $0$--$100$ confidence rating on choice correctness ($0 =$ not confident at all, $100 =$ completely confident; timeout $5000\text{ ms}$) with confidence $\text{RT}$ recorded separately. Timed-out or missing responses are preserved as \texttt{NaN} rather than marked incorrect, and block, per-subject test, and cross-subject summaries are saved incrementally.
+
+\subsection{Subject Results: Souroosh Najafi (\texttt{402100559}) and Maryam Mehdizadeh (\texttt{402100526})}
+Both participants completed all $12$ blocks ($1{,}440$ trials each: $600$ training \textit{original} trials in blocks $1$--$5$ and $840$ test trials across blocks $6$--$12$, comprising $360$ \textit{original}, $240$ \textit{noise}, and $240$ \textit{rotation} trials), with $100\%$ valid test responses ($n_{\text{valid}} = n_{\text{total}}$).
+
+For \textbf{Subject \texttt{402100559} (Souroosh Najafi)}, test accuracy was highest in the \textit{original} condition ($88.89\%$, mean $\text{RT} = 356.74\text{ ms}$, mean confidence $= 88.66 / 100$ or $0.8866$ normalized), followed by \textit{rotation} ($81.67\%$, mean $\text{RT} = 417.51\text{ ms}$, mean confidence $= 86.05$ or $0.8605$) and \textit{noise} ($80.00\%$, mean $\text{RT} = 334.60\text{ ms}$, mean confidence $= 86.76$ or $0.8676$). Across categories, \textit{Middle-Body} yielded the highest \textit{original} test accuracy ($97.78\%$) and \textit{noise} accuracy ($88.33\%$), \textit{Head} yielded the highest \textit{rotation} accuracy ($91.67\%$), and \textit{Far-Body} consistently showed the lowest accuracy across all three test conditions ($83.33\%$ \textit{original}, $66.67\%$ \textit{rotation}, and $66.67\%$ \textit{noise}).
+
+For \textbf{Subject \texttt{402100526} (Maryam Mehdizadeh)}, test accuracy was also highest in the \textit{original} condition ($89.44\%$, mean $\text{RT} = 437.35\text{ ms}$, mean confidence $= 97.42 / 100$ or $0.9742$ normalized), dropping to $79.58\%$ under \textit{noise} (mean $\text{RT} = 495.38\text{ ms}$, mean confidence $= 99.38$ or $0.9938$) and $76.25\%$ under \textit{rotation} (mean $\text{RT} = 388.51\text{ ms}$, mean confidence $= 99.62$ or $0.9962$). Across categories, \textit{Middle-Body} achieved the highest \textit{original} accuracy ($95.56\%$), \textit{Head} and \textit{Near-Body} tied for the highest \textit{noise} accuracy ($86.67\%$), \textit{Near-Body} was highest under \textit{rotation} ($81.67\%$), and \textit{Far-Body} had the lowest accuracy in every condition ($84.44\%$ \textit{original}, $68.33\%$ \textit{noise}, and $65.00\%$ \textit{rotation}), while confidence ratings remained near ceiling across all conditions ($95.45$--$100.00$).
+
+\begin{table}[htbp]
+\centering
+\caption{Test Set Performance by Subject and Group Mean Across Conditions and Categories}
+\label{tab:subject_group_test_summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccc}
+\toprule
+Subject / Group & Condition & All Images & Head & Near-Body & Middle-Body & Far-Body \\
+\midrule
+\multicolumn{7}{l}{\textbf{Accuracy (\%)}} \\
+\texttt{402100559} (Souroosh Najafi) & Original & 88.89 & 86.67 & 87.78 & 97.78 & 83.33 \\
+\texttt{402100559} (Souroosh Najafi) & Rotation & 81.67 & 91.67 & 81.67 & 86.67 & 66.67 \\
+\texttt{402100559} (Souroosh Najafi) & Noise    & 80.00 & 83.33 & 81.67 & 88.33 & 66.67 \\
+\texttt{402100526} (Maryam Mehdizadeh) & Original & 89.44 & 87.78 & 90.00 & 95.56 & 84.44 \\
+\texttt{402100526} (Maryam Mehdizadeh) & Rotation & 76.25 & 80.00 & 81.67 & 78.33 & 65.00 \\
+\texttt{402100526} (Maryam Mehdizadeh) & Noise    & 79.58 & 86.67 & 86.67 & 76.67 & 68.33 \\
+Mean ($N=2$) & Original & 89.17 & 87.23 & 88.89 & 96.67 & 83.89 \\
+Mean ($N=2$) & Rotation & 78.96 & 85.84 & 81.67 & 82.50 & 65.84 \\
+Mean ($N=2$) & Noise    & 79.79 & 85.00 & 84.17 & 82.50 & 67.50 \\
+\midrule
+\multicolumn{7}{l}{\textbf{Mean Decision RT (ms)}} \\
+\texttt{402100559} (Souroosh Najafi) & Original & 356.74 & 354.42 & 341.80 & 342.80 & 387.92 \\
+\texttt{402100559} (Souroosh Najafi) & Rotation & 417.51 & 423.05 & 411.70 & 425.49 & 409.82 \\
+\texttt{402100559} (Souroosh Najafi) & Noise    & 334.60 & 330.80 & 342.58 & 338.11 & 326.90 \\
+\texttt{402100526} (Maryam Mehdizadeh) & Original & 437.35 & 425.83 & 448.17 & 445.64 & 429.76 \\
+\texttt{402100526} (Maryam Mehdizadeh) & Rotation & 388.51 & 373.87 & 368.90 & 372.88 & 438.39 \\
+\texttt{402100526} (Maryam Mehdizadeh) & Noise    & 495.38 & 583.81 & 439.09 & 505.19 & 453.45 \\
+Mean ($N=2$) & Original & 397.05 & 390.13 & 394.99 & 394.22 & 408.84 \\
+Mean ($N=2$) & Rotation & 403.01 & 398.46 & 390.30 & 399.19 & 424.11 \\
+Mean ($N=2$) & Noise    & 414.99 & 457.31 & 390.84 & 421.65 & 390.18 \\
+\midrule
+\multicolumn{7}{l}{\textbf{Mean Normalized Confidence $C_{\text{human}}$ ($0$--$100$ Scale)}} \\
+\texttt{402100559} (Souroosh Najafi) & Original & 0.8866 (88.66) & 0.8852 (88.52) & 0.9309 (93.09) & 0.8867 (88.67) & 0.8437 (84.37) \\
+\texttt{402100559} (Souroosh Najafi) & Rotation & 0.8605 (86.05) & 0.8484 (84.84) & 0.8441 (84.41) & 0.8649 (86.49) & 0.8845 (88.45) \\
+\texttt{402100559} (Souroosh Najafi) & Noise    & 0.8676 (86.76) & 0.8954 (89.54) & 0.8865 (88.65) & 0.8491 (84.91) & 0.8394 (83.94) \\
+\texttt{402100526} (Maryam Mehdizadeh) & Original & 0.9742 (97.42) & 0.9774 (97.74) & 0.9652 (96.52) & 0.9998 (99.98) & 0.9545 (95.45) \\
+\texttt{402100526} (Maryam Mehdizadeh) & Rotation & 0.9962 (99.62) & 0.9850 (98.50) & 1.0000 (100.00) & 1.0000 (100.00) & 1.0000 (100.00) \\
+\texttt{402100526} (Maryam Mehdizadeh) & Noise    & 0.9938 (99.38) & 1.0000 (100.00) & 0.9917 (99.17) & 0.9833 (98.33) & 1.0000 (100.00) \\
+Mean ($N=2$) & Original & 0.9304 (93.04) & 0.9313 (93.13) & 0.9480 (94.81) & 0.9432 (94.33) & 0.8991 (89.91) \\
+Mean ($N=2$) & Rotation & 0.9284 (92.84) & 0.9167 (91.67) & 0.9220 (92.21) & 0.9324 (93.25) & 0.9422 (94.23) \\
+Mean ($N=2$) & Noise    & 0.9307 (93.07) & 0.9477 (94.77) & 0.9391 (93.91) & 0.9162 (91.62) & 0.9197 (91.97) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Category-Level Behavioral Profiles Across Subjects and Conditions}
+Figure~\ref{fig:human_subj_402100526_orig} and Figure~\ref{fig:human_subj_402100559_orig} show the category-level performance, reaction time, and normalized confidence profiles on original test images for Subject~\texttt{402100526} (Maryam Mehdizadeh) and Subject~\texttt{402100559} (Souroosh Najafi), respectively, while Figure~\ref{fig:human_both_overlay_orig} overlays both participants directly. On original test stimuli, both subjects peak in accuracy on \textit{Medium-body} ($95.56\%$ for \texttt{402100526} and $97.78\%$ for \texttt{402100559}) and drop lowest on \textit{Far-body} ($84.44\%$ and $83.33\%$). Reaction times are consistently faster for \texttt{402100559} ($\approx 0.34$--$0.39\text{ s}$) than for \texttt{402100526} ($\approx 0.43$--$0.45\text{ s}$), and confidence differs markedly in level and shape: \texttt{402100526} remains near ceiling across all categories ($0.955$--$1.000$, peaking at \textit{Medium-body}), whereas \texttt{402100559} peaks at \textit{Close-body} ($\approx 0.931$) and declines to $\approx 0.844$ at \textit{Far-body}.
+
+Figure~\ref{fig:human_group_orig} and Figure~\ref{fig:human_group_all_cond} summarize mean performance across both participants ($N = 2$) for original test images and across all three test conditions (\textit{original}, \textit{noise}, and \textit{rotation}). Across conditions, accuracy drops from \textit{original} ($89.17\%$) to \textit{noise} ($79.79\%$) and \textit{rotation} ($78.96\%$), with \textit{Far-body} suffering the steepest degradation ($\approx 0.658$ under \textit{rotation} and $0.675$ under \textit{noise}). Mean reaction time is slightly slower under \textit{noise} ($0.415\text{ s}$) and \textit{rotation} ($0.403\text{ s}$) than under \textit{original} ($0.397\text{ s}$), while group mean confidence stays high ($\approx 0.928$--$0.931$) across all three conditions, showing weaker sensitivity to visual degradation than accuracy.
+
+\begin{figure}[htbp]
+\centering
+\tiny
+\includegraphics[width=\textwidth]{../code/results/behavioral/fig5_subject_402100526_original.png}
+\caption{Subject \texttt{402100526} (Maryam Mehdizadeh) performance on original test images across categories: (A) accuracy proportion, (B) decision reaction time in seconds, and (C) normalized confidence (a.u.).}
+\label{fig:human_subj_402100526_orig}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/behavioral/fig5_subject_402100559_original.png}
+\caption{Subject \texttt{402100559} (Souroosh Najafi) performance on original test images across categories: (A) accuracy proportion, (B) decision reaction time in seconds, and (C) normalized confidence (a.u.).}
+\label{fig:human_subj_402100559_orig}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/behavioral/fig5_both_subjects_overlay_original.png}
+\caption{Direct comparison of Subject \texttt{402100526} and Subject \texttt{402100559} on original test images across categories for (A) performance, (B) reaction time (s), and (C) confidence (a.u.).}
+\label{fig:human_both_overlay_orig}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/behavioral/fig5_group_human_original.png}
+\caption{Group mean performance across both subjects ($N = 2$) on original test images across categories: (A) performance, (B) reaction time (s), and (C) confidence (a.u.).}
+\label{fig:human_group_orig}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/behavioral/fig5_group_human_all_conditions.png}
+\caption{Group mean performance across both subjects ($N = 2$) across \textit{original}, \textit{rotation}, and \textit{noise} test conditions by category: (A) performance, (B) reaction time (s), and (C) confidence (a.u.).}
+\label{fig:human_group_all_cond}
+\end{figure}
+
+\subsection{Questions and Discussion}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Why is the stimulus presentation period very short ($20\text{ ms}$)?}
+    A brief $20\text{ ms}$ presentation probes rapid, predominantly feedforward object categorization along the ventral visual stream and limits sustained voluntary eye movements or prolonged top-down recurrent scrutiny. This mirrors rapid visual categorization paradigms in which humans can classify natural scenes and animals despite brief exposure.
+
+    \item \textbf{What is the role of the inter-stimulus interval (ISI, $30\text{ ms}$)?}
+    The $30\text{ ms}$ neutral gray screen separates target onset/offset from the backward mask while creating a controlled temporal lag between the feed-forward sweep of the stimulus and the arrival of mask-related activity. It also prevents simple luminance summation or direct pixel overlap between the stimulus and mask frames.
+
+    \item \textbf{What is the role of the mask ($80\text{ ms}$ pixel-scrambled image)?}
+    The pixel-scrambled backward mask interrupts ongoing perceptual processing and degrades any persisting iconic or visible afterimage of the target stimulus. Because it shares the same spatial footprint and luminance range as the stimulus without coherent object structure, it forces reliance on rapid initial visual representations rather than prolonged inspection.
+
+    \item \textbf{What were your challenges during implementing this task and collecting data from subjects, and how did you overcome them?}
+    During implementation and data collection, we addressed window focus and display scaling so that stimuli remained centered and proportional without requiring manual window clicks, preserved missing/timed-out trials as \texttt{NaN} rather than treating them as errors, and fixed summary recovery and incremental file-saving edge cases (such as missing \texttt{subject\_id} columns in pre-existing summary files and deduplicating repeated records) so block and overall summaries remained consistent across multi-block sessions.
+
+    \item \textbf{How did you ensure that participants understood the confidence scale consistently?}
+    Participants received explicit task instructions before starting and between blocks explaining the $0$--$100$ confidence scale ($0 =$ not confident at all, $100 =$ completely confident that the chosen answer is correct) and were instructed to rate confidence in the correctness of their classification choice rather than image visibility alone. Both mouse-click/drag and keyboard slider controls with live numeric readout were provided to make ratings unambiguous on every trial.
+
+    \item \textbf{Bonus: What was the effect of challenging scenarios (Noise/Rotation) on accuracy, response time, and confidence, and did confidence change in the same way as accuracy?}
+    Across both subjects ($N = 2$), mean test accuracy dropped from $89.17\%$ in the \textit{original} condition to $79.79\%$ under \textit{noise} and $78.96\%$ under \textit{rotation}, with \textit{Far-Body} showing the largest accuracy drop ($83.89\%$ to $67.50\%$ in \textit{noise} and $65.84\%$ in \textit{rotation}). Mean reaction time shifted modestly from $397.05\text{ ms}$ (\textit{original}) to $403.01\text{ ms}$ (\textit{rotation}) and $414.99\text{ ms}$ (\textit{noise}), with subject-specific patterns (\texttt{402100559} responded fastest in \textit{noise} at $334.60\text{ ms}$ and slowest in \textit{rotation} at $417.51\text{ ms}$, whereas \texttt{402100526} was slowest in \textit{noise} at $495.38\text{ ms}$ and fastest in \textit{rotation} at $388.51\text{ ms}$). Crucially, confidence did \emph{not} decrease in lockstep with accuracy: group normalized confidence remained nearly unchanged across \textit{original} ($0.9304$), \textit{noise} ($0.9307$), and \textit{rotation} ($0.9284$), with \texttt{402100526} staying near ceiling across all conditions ($0.9742$--$0.9962$) and \texttt{402100559} showing only small shifts ($0.8866$ in \textit{original}, $0.8676$ in \textit{noise}, and $0.8605$ in \textit{rotation}).
+\end{enumerate}
+
+% =========================================================================
+\section{Model Training and Evaluations}
+% =========================================================================
+\subsection{HMAX Feature Extraction and Classification Setup}
+Because staging the legacy MATLAB HMAX implementation was not feasible in my environment, I diverted to an open-source PyTorch implementation of the HMAX model obtained from GitHub (\texttt{wmvanvliet/pytorch\_hmax}) and ran C2 feature extraction accelerated on an \textbf{NVIDIA GeForce RTX 3050} GPU. All training and test stimuli were processed in accordance with the experiment manifest (\texttt{experiment\_manifest.csv}) across the \textit{original}, \textit{noise}, and \textit{rotation} conditions so that classifier training and evaluation align with the trial structure of the behavioral experiment and allow direct, equitable comparison with human-level trial performance.
+
+Using the extracted C2 representations, I trained and evaluated two classifiers on the training split via cross-validation without touching the held-out test sets during model selection or probability calibration:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Support Vector Machine (SVM):} Standardized features (\texttt{StandardScaler} fit inside each fold) with an \texttt{SVC} classifier comparing linear and RBF kernels and regularization strengths (\texttt{C}), using Platt scaling (\texttt{probability=True}) to obtain calibrated class probabilities.
+    \item \textbf{Multi-Layer Perceptron (MLP):} Standardized features passed through hidden layers with nonlinear activations and regularization, producing class probability estimates via softmax over the output layer.
+\end{itemize}
+
+\subsection{Support Vector Machine (SVM) Classifier Evaluation}
+On the full C2 feature set (\texttt{Full-C2}), the SVM classifier achieved $82.78\%$ accuracy with an ROC-AUC of $0.9153$ on the \textit{original} test set ($N = 360$), outperforming the baseline MLP on normal test stimuli ($79.44\%$ accuracy, $0.8821$ AUC). Under visual transformations, SVM accuracy dropped to $72.50\%$ ($\text{AUC} = 0.7896$) under \textit{rotation} ($N = 240$) and fell to chance level ($50.00\%$, $\text{AUC} = 0.6583$) under \textit{noise} ($N = 240$), where the confusion matrix shows a strong bias toward predicting \textit{Non-Animal} ($236$ of $240$ trials).
+
+Across object-scale categories, SVM accuracy was highest on \textit{Middle-Body} in both \textit{original} ($86.67\%$) and \textit{rotation} ($76.67\%$) test conditions and lowest on \textit{Far-Body} ($80.00\%$ in \textit{original} and $66.67\%$ in \textit{rotation}), while remaining near $48.33\%$--$51.67\%$ across all categories under \textit{noise}. Mean model confidence ($C_{\text{model}}$) was $0.8279$ ($\text{SD} = 0.1467$) for \textit{original} and $0.7974$ ($\text{SD} = 0.1470$) for \textit{rotation}, but reached $0.8777$ ($\text{SD} = 0.1116$) under \textit{noise} despite chance-level accuracy—demonstrating that high probabilistic confidence does not guarantee correctness under severe noise. Within each condition, however, mean confidence was consistently higher on correct predictions than on incorrect ones overall ($0.8555$ vs.\ $0.6950$ in \textit{original}; $0.9066$ vs.\ $0.8488$ in \textit{noise}; $0.8131$ vs.\ $0.7560$ in \textit{rotation}).
+
+\begin{table}[htbp]
+\centering
+\caption{SVM (\texttt{Full-C2}) Performance, Margin, and Confidence Across Conditions and Categories}
+\label{tab:svm_full_c2_breakdown}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Condition & Category & $N$ & Accuracy (\%) & $C_{\text{model}}$ Mean (SD) & Margin Mean & $C_{\text{model}}$ (Correct) & $C_{\text{model}}$ (Incorrect) \\
+\midrule
+Original & All Images  & 360 & 82.78 & 0.8279 (0.1467) & 0.6557 & 0.8555 & 0.6950 \\
+Original & Head        & 90  & 81.11 & 0.8446 (0.1455) & 0.6892 & 0.8757 & 0.7111 \\
+Original & Near-Body   & 90  & 83.33 & 0.8289 (0.1520) & 0.6579 & 0.8697 & 0.6252 \\
+Original & Middle-Body & 90  & 86.67 & 0.8313 (0.1413) & 0.6626 & 0.8481 & 0.7223 \\
+Original & Far-Body    & 90  & 80.00 & 0.8066 (0.1478) & 0.6131 & 0.8282 & 0.7199 \\
+\midrule
+Noise    & All Images  & 240 & 50.00 & 0.8777 (0.1116) & 0.7554 & 0.9066 & 0.8488 \\
+Noise    & Head        & 60  & 48.33 & 0.8807 (0.1152) & 0.7613 & 0.8915 & 0.8705 \\
+Noise    & Near-Body   & 60  & 50.00 & 0.8800 (0.1124) & 0.7600 & 0.9318 & 0.8282 \\
+Noise    & Middle-Body & 60  & 51.67 & 0.8699 (0.1134) & 0.7397 & 0.8789 & 0.8603 \\
+Noise    & Far-Body    & 60  & 50.00 & 0.8802 (0.1077) & 0.7604 & 0.9247 & 0.8357 \\
+\midrule
+Rotation & All Images  & 240 & 72.50 & 0.7974 (0.1470) & 0.5948 & 0.8131 & 0.7560 \\
+Rotation & Head        & 60  & 73.33 & 0.8036 (0.1285) & 0.6071 & 0.8218 & 0.7535 \\
+Rotation & Near-Body   & 60  & 73.33 & 0.8059 (0.1628) & 0.6118 & 0.8285 & 0.7437 \\
+Rotation & Middle-Body & 60  & 76.67 & 0.8047 (0.1500) & 0.6093 & 0.8043 & 0.8058 \\
+Rotation & Far-Body    & 60  & 66.67 & 0.7756 (0.1463) & 0.5511 & 0.7969 & 0.7329 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/model_eval/svm_full_c2_cm_roc.png}
+\caption{SVM (\texttt{Full-C2}) confusion matrices and ROC curves across \textit{original}, \textit{noise}, and \textit{rotation} test conditions.}
+\label{fig:svm_full_c2_cm_roc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/model_eval/svm_full_c2_category_acc_conf.png}
+\caption{SVM (\texttt{Full-C2}) accuracy (\%) and mean confidence ($C_{\text{model}}$) across object-scale categories and test conditions.}
+\label{fig:svm_full_c2_cat_acc_conf}
+\end{figure}
+
+\newpage
+
+\subsection{Multi-Layer Perceptron (MLP) Classifier Evaluation}
+Using TensorFlow/Keras on the standardized full C2 feature space (\texttt{Full-C2}, $3{,}200$ input features), we evaluated five hyperparameter configurations across hidden-layer widths, $L_2$ weight regularization, and dropout rates (Table~\ref{tab:mlp_hyperparams}). Cross-validation on the training split selected the two-hidden-layer architecture $(512, 128)$ with $L_2 = 0.010$ and dropout rate $0.3$, achieving a mean validation ROC-AUC of $0.9312 \pm 0.0350$ and mean validation accuracy of $85.33\%$. As shown in the model summary, this network comprises an input layer of shape $(\text{None}, 3200)$, \texttt{Dense(512)} ($1{,}638{,}912$ parameters), \texttt{Dropout(0.3)}, \texttt{Dense(128)} ($65{,}664$ parameters), \texttt{Dropout(0.3)}, a two-unit \texttt{logits} layer ($258$ parameters), and a \texttt{softmax\_probs} output layer, totaling $1{,}704{,}834$ trainable parameters ($5{,}114{,}504$ total parameters including optimizer state).
+
+\begin{table}[htbp]
+\centering
+\caption{TensorFlow MLP Hyperparameter Selection via Cross-Validation on \texttt{Full-C2} Training Data}
+\label{tab:mlp_hyperparams}
+\begin{tabular}{cccccc}
+\toprule
+Rank & Hidden Units & $L_2$ Reg. & Dropout Rate & Mean Val.\ AUC (SD) & Mean Val.\ Acc.\ (\%) \\
+\midrule
+1 & $(512, 128)$ & 0.010 & 0.3 & 0.9312 (0.0350) & 85.33 \\
+2 & $(256,)$     & 0.001 & 0.2 & 0.9267 (0.0301) & 84.67 \\
+3 & $(128,)$     & 0.001 & 0.2 & 0.9261 (0.0269) & 84.17 \\
+4 & $(256, 128)$ & 0.010 & 0.3 & 0.9217 (0.0340) & 83.17 \\
+5 & $(256, 128)$ & 0.001 & 0.2 & 0.9089 (0.0310) & 81.67 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the held-out test sets (Table~\ref{tab:mlp_full_c2_breakdown} and Figures~\ref{fig:mlp_full_c2_cm_roc}--\ref{fig:mlp_full_c2_cat_acc_conf}), \texttt{MLP (Full-C2)} achieved $79.44\%$ accuracy ($\text{AUC} = 0.8821$) on \textit{original} test images ($N = 360$), $65.83\%$ accuracy ($\text{AUC} = 0.7544$) under \textit{rotation} ($N = 240$), and $50.42\%$ accuracy ($\text{AUC} = 0.6851$) under \textit{noise} ($N = 240$). Compared with \texttt{SVM (Full-C2)}, the unreduced MLP achieved lower accuracy on \textit{original} ($79.44\%$ vs.\ $82.78\%$) and \textit{rotation} ($65.83\%$ vs.\ $72.50\%$)—reflecting higher parameter count ($1.70\text{M}$ trainable weights) relative to the training sample size—while similarly collapsing to near-chance accuracy under \textit{noise} ($50.42\%$ vs.\ $50.00\%$), where $237$ of $240$ noisy stimuli were predicted as \textit{Non-Animal}.
+
+Across categories in the \textit{original} condition, \texttt{MLP (Full-C2)} performed best on \textit{Near-Body} ($90.00\%$, surpassing SVM's $83.33\%$) and \textit{Middle-Body} ($83.33\%$), and lowest on \textit{Head} ($73.33\%$) and \textit{Far-Body} ($71.11\%$). Under \textit{rotation}, accuracy ranged from $63.33\%$ (\textit{Far-Body}) to $68.33\%$ (\textit{Near-Body}). Notably, \texttt{MLP (Full-C2)} produced substantially sharper softmax probabilities and higher mean confidence ($C_{\text{model}}$) than SVM across all conditions ($0.9058$ in \textit{original}, $0.8959$ in \textit{rotation}, and $0.9751$ in \textit{noise}), exhibiting extreme overconfidence on noisy inputs despite chance-level accuracy. Within every condition and category, however, mean confidence remained higher for correct predictions than for incorrect ones ($0.9308$ vs.\ $0.8093$ in \textit{original}; $0.9866$ vs.\ $0.9633$ in \textit{noise}; $0.9138$ vs.\ $0.8614$ in \textit{rotation}).
+
+\begin{table}[htbp]
+\centering
+\caption{TensorFlow MLP (\texttt{Full-C2}) Performance, Margin, and Confidence Across Conditions and Categories}
+\label{tab:mlp_full_c2_breakdown}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Condition & Category & $N$ & Accuracy (\%) & $C_{\text{model}}$ Mean (SD) & Margin Mean & $C_{\text{model}}$ (Correct) & $C_{\text{model}}$ (Incorrect) \\
+\midrule
+Original & All Images  & 360 & 79.44 & 0.9058 (0.1364) & 0.8116 & 0.9308 & 0.8093 \\
+Original & Head        & 90  & 73.33 & 0.8932 (0.1473) & 0.7864 & 0.9223 & 0.8133 \\
+Original & Near-Body   & 90  & 90.00 & 0.9064 (0.1299) & 0.8128 & 0.9152 & 0.8272 \\
+Original & Middle-Body & 90  & 83.33 & 0.9249 (0.1322) & 0.8498 & 0.9558 & 0.7704 \\
+Original & Far-Body    & 90  & 71.11 & 0.8987 (0.1356) & 0.7974 & 0.9300 & 0.8218 \\
+\midrule
+Noise    & All Images  & 240 & 50.42 & 0.9751 (0.0615) & 0.9501 & 0.9866 & 0.9633 \\
+Noise    & Head        & 60  & 50.00 & 0.9592 (0.0914) & 0.9183 & 0.9685 & 0.9498 \\
+Noise    & Near-Body   & 60  & 50.00 & 0.9791 (0.0608) & 0.9583 & 0.9982 & 0.9600 \\
+Noise    & Middle-Body & 60  & 51.67 & 0.9880 (0.0240) & 0.9759 & 0.9942 & 0.9813 \\
+Noise    & Far-Body    & 60  & 50.00 & 0.9740 (0.0475) & 0.9480 & 0.9854 & 0.9626 \\
+\midrule
+Rotation & All Images  & 240 & 65.83 & 0.8959 (0.1276) & 0.7919 & 0.9138 & 0.8614 \\
+Rotation & Head        & 60  & 65.00 & 0.8893 (0.1285) & 0.7787 & 0.9035 & 0.8630 \\
+Rotation & Near-Body   & 60  & 68.33 & 0.8872 (0.1382) & 0.7744 & 0.9211 & 0.8140 \\
+Rotation & Middle-Body & 60  & 66.67 & 0.8897 (0.1425) & 0.7794 & 0.8946 & 0.8799 \\
+Rotation & Far-Body    & 60  & 63.33 & 0.9174 (0.0970) & 0.8349 & 0.9367 & 0.8842 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/model_eval/mlp_tf_full_c2_cm_roc.png}
+\caption{TensorFlow MLP (\texttt{Full-C2}) confusion matrices and ROC curves across \textit{original}, \textit{noise}, and \textit{rotation} test conditions.}
+\label{fig:mlp_full_c2_cm_roc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/model_eval/mlp_tf_full_c2_category_acc_conf.png}
+\caption{TensorFlow MLP (\texttt{Full-C2}) accuracy (\%) and mean confidence ($C_{\text{model}}$) across object-scale categories and test conditions.}
+\label{fig:mlp_full_c2_cat_acc_conf}
+\end{figure}
+
+\newpage
+\subsection{Comparison of SVM and MLP Classifiers on the Full Feature Space (\texttt{Full-C2})}
+Across the full C2 feature space (\texttt{Full-C2}, $3{,}200$ features) evaluated across all three test conditions (\textit{original}, \textit{noise}, and \textit{rotation}), SVM achieved a higher average accuracy ($68.43\%$ vs.\ $65.23\%$) and higher average ROC-AUC ($0.7877$ vs.\ $0.7739$) than MLP, outperforming MLP on both \textit{original} ($82.78\%$ vs.\ $79.44\%$ accuracy; $0.9153$ vs.\ $0.8821$ AUC) and \textit{rotation} ($72.50\%$ vs.\ $65.83\%$ accuracy; $0.7896$ vs.\ $0.7544$ AUC) while both performed near chance on \textit{noise} ($50.00\%$ vs.\ $50.42\%$ accuracy; $0.6583$ vs.\ $0.6851$ AUC). Conversely, on the full feature space, MLP consistently produced higher mean confidence ($C_{\text{model}}$) across all three conditions (average $0.9256$ vs.\ $0.8343$ for SVM).
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of Classifiers on Normal Test Set (\texttt{Full-C2}, Original)}
+\label{tab:table2_classifiers}
+\begin{tabular}{lcc}
+\toprule
+Metric & SVM & MLP \\
+\midrule
+Accuracy (\%) & 82.78 & 79.44 \\
+AUC           & 0.9153 & 0.8821 \\
+Mean Confidence ($C_{\text{model}}$) & 0.8279 & 0.9058 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of Classifiers on Modified Test Sets (Noise and Rotation, \texttt{Full-C2})}
+\label{tab:table3_modified}
+\begin{tabular}{lcccc}
+\toprule
+Metric & SVM (Noisy) & SVM (Rotated) & MLP (Noisy) & MLP (Rotated) \\
+\midrule
+Accuracy (\%) & 50.00 & 72.50 & 50.42 & 65.83 \\
+AUC           & 0.6583 & 0.7896 & 0.6851 & 0.7544 \\
+Mean Confidence ($C_{\text{model}}$) & 0.8777 & 0.7974 & 0.9751 & 0.8959 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discussion and Evaluation Questions (\texttt{Full-C2})}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Comparison of SVM and MLP on the normal test set (Table~\ref{tab:table2_classifiers}):} On the \texttt{Full-C2} normal (\textit{original}) test set ($N = 360$), SVM achieved $82.78\%$ accuracy and an ROC-AUC of $0.9153$ (mean confidence $C_{\text{model}} = 0.8279$), whereas the TensorFlow MLP achieved $79.44\%$ accuracy and an ROC-AUC of $0.8821$ (mean confidence $C_{\text{model}} = 0.9058$).
+
+    \item \textbf{Which classifier performs better on the given data?} On the full-dimensional C2 features (\texttt{Full-C2}), SVM performs better on the normal test set, exceeding MLP by $+3.34$ percentage points in accuracy ($82.78\%$ vs.\ $79.44\%$) and $+0.0332$ in ROC-AUC ($0.9153$ vs.\ $0.8821$). Its margin-based decision boundary generalizes more reliably in a $3{,}200$-dimensional feature space with limited training samples than a $1{,}704{,}834$-parameter MLP.
+
+    \item \textbf{Accuracy across all categories (\textit{Head}, \textit{Near-Body}, \textit{Middle-Body}, \textit{Far-Body}):} On the \texttt{Full-C2} \textit{original} test set ($90$ trials per category), SVM achieved $81.11\%$ (\textit{Head}), $83.33\%$ (\textit{Near-Body}), $86.67\%$ (\textit{Middle-Body}), and $80.00\%$ (\textit{Far-Body}), while MLP achieved $73.33\%$ (\textit{Head}), $90.00\%$ (\textit{Near-Body}), $83.33\%$ (\textit{Middle-Body}), and $71.11\%$ (\textit{Far-Body}). Across conditions, \textit{Far-Body} was generally the most challenging scale, while SVM peaked on \textit{Middle-Body} ($86.67\%$) and MLP peaked on \textit{Near-Body} ($90.00\%$).
+
+    \item \textbf{Category accuracy plots (Figure~5 format):} Per-category accuracy and confidence across conditions are presented in the companion category plots for SVM and MLP, alongside their respective confusion matrices and ROC curves.
+
+    \item \textbf{Effect of changing hyperparameters:} For SVM, varying kernel type (linear vs.\ RBF) and regularization strength $C$ controls decision-boundary nonlinearity and margin tolerance across high-dimensional C2 features. For MLP, varying hidden-layer width and depth (e.g., $(128,)$, $(256,)$, $(256, 128)$, $(512, 128)$), $L_2$ regularization ($0.001$ vs.\ $0.010$), and dropout rate ($0.2$ vs.\ $0.3$) alters model capacity and overfitting control; cross-validation on \texttt{Full-C2} training data showed validation accuracy ranging from $81.67\%$ to $85.33\%$ (peaking at $85.33\%$ accuracy and $0.9312$ AUC for $(512, 128)$ with $L_2 = 0.010$ and dropout $0.3$).
+
+    \item \textbf{What does the ROC curve show?} The Receiver Operating Characteristic (ROC) curve plots the true positive rate (sensitivity) against the false positive rate ($1 - \text{specificity}$) across all possible classification thresholds, and the Area Under the Curve (AUC) quantifies threshold-independent separability between classes ($0.50$ indicates chance performance and $1.00$ indicates perfect ranking).
+
+    \item \textbf{Advantages and disadvantages of SVM and MLP classifiers:} SVM maximizes class margin and generalizes well in high-dimensional spaces with strong regularization control, but requires post-hoc probability calibration (such as Platt scaling) for probability estimates and can face higher kernel evaluation cost as sample size grows. MLP captures complex nonlinear feature interactions and directly outputs softmax class probabilities, but has many more parameters and is more prone to overfitting or variance across splits without careful regularization and tuning.
+
+    \item[\textbf{Bonus 1--2.}] \textbf{Challenging visual scenarios (\textit{Noise} and \textit{Rotation}) and manifest alignment:} To evaluate robustness on challenging visual scenarios while keeping model evaluations directly comparable to human-level trials, we loaded \texttt{experiment\_data.csv} as metadata during training and evaluation so that trial conditions, categories, and splits matched the behavioral experiment structure. Test images with added Gaussian noise and random rotations were evaluated through HMAX C2 feature extraction and compared against normal test results (Table~\ref{tab:table3_modified}).
+
+    \item[\textbf{Bonus 3.}] \textbf{How do modified test set results compare to normal test results, and why?} Both classifiers degraded on the modified test sets relative to \textit{original} ($82.78\%$ SVM, $79.44\%$ MLP). Under \textit{noise}, accuracy dropped to $50.00\%$ for SVM ($\text{AUC} = 0.6583$) and $50.42\%$ for MLP ($\text{AUC} = 0.6851$), with both models predicting \textit{Non-Animal} on nearly all trials because additive pixel noise perturbs C1/C2 responses and shifts feature vectors into a single-class decision region. Under \textit{rotation}, accuracy declined more moderately to $72.50\%$ for SVM ($\text{AUC} = 0.7896$) and $65.83\%$ for MLP ($\text{AUC} = 0.7544$) because in-plane rotation alters oriented edge and part geometries not explicitly included in training.
+
+    \item[\textbf{Bonus 4.}] \textbf{Which classifier is more robust to noise and rotation, and why?} Across the modified test sets, SVM is more robust overall—especially on \textit{rotation} ($72.50\%$ vs.\ $65.83\%$ accuracy, $+6.67$ percentage points; $0.7896$ vs.\ $0.7544$ AUC)—whereas both models perform near chance on \textit{noise} ($50.00\%$ vs.\ $50.42\%$ accuracy, with MLP slightly higher on noisy AUC at $0.6851$ vs.\ $0.6583$). SVM's larger-margin boundary resists rotated feature shifts better than the higher-parameter MLP.
+
+    \item[\textbf{Bonus 5.}] \textbf{How might the HMAX model be improved to handle noisy or rotated images better?} Robustness can be improved by training or fine-tuning on augmented noisy and rotated stimuli, incorporating broader orientation/scale pooling or rotation-invariant templates in S2/C2 layers, and applying input denoising or contrast/orientation normalization prior to feature extraction.
+\end{enumerate}
+
+\subsection{SVM Performance After PCA Dimensionality Reduction (\texttt{PCA-95})}
+Fitting Principal Component Analysis (PCA) strictly on the standardized training C2 features retained $k = 251$ principal components out of $3{,}200$ original dimensions ($95.02\%$ cumulative explained variance, achieving a $92.16\%$ dimensionality reduction). With this reduced representation, 5-fold cross-validation selected an RBF kernel ($C = 10.0$, $\gamma = \texttt{'scale'}$) with a cross-validated ROC-AUC of $0.9187$.
+
+As summarized in Table~\ref{tab:svm_pca95_breakdown} and illustrated in Figures~\ref{fig:svm_pca95_cm_roc}--\ref{fig:svm_pca95_cat_acc_conf}, \texttt{SVM (PCA-95)} closely preserves the discriminative power of \texttt{SVM (Full-C2)} while using less than one-twelfth of the input features:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Original Test Set ($N = 360$):} Accuracy shifted slightly from $82.78\%$ (\texttt{Full-C2}) to $81.67\%$ (\texttt{PCA-95}, $-1.11\%$), while ROC-AUC remained virtually unchanged ($0.9153$ vs.\ $0.9142$, $-0.0011$). At the category level, \textit{Middle-Body} remained highest ($85.56\%$ vs.\ $86.67\%$), \textit{Near-Body} stayed identical ($83.33\%$), \textit{Far-Body} improved slightly ($80.00\% \to 81.11\%$), and \textit{Head} showed the largest drop ($81.11\% \to 76.67\%$).
+    \item \textbf{Noise Test Set ($N = 240$):} Both feature spaces remained near chance accuracy ($50.00\%$ for \texttt{Full-C2} vs.\ $50.83\%$ for \texttt{PCA-95}, $+0.83\%$), with ROC-AUC improving marginally from $0.6583$ to $0.6642$ ($+0.0059$). As in \texttt{Full-C2}, the confusion matrix reflects a strong \textit{Non-Animal} prediction bias ($230$ of $240$ trials), with \textit{Far-Body} reaching $55.00\%$ accuracy.
+    \item \textbf{Rotation Test Set ($N = 240$):} Accuracy decreased modestly from $72.50\%$ (\texttt{Full-C2}) to $70.83\%$ (\texttt{PCA-95}, $-1.67\%$), whereas ROC-AUC improved slightly from $0.7896$ to $0.7906$ ($+0.0010$). \textit{Middle-Body} remained the top-performing category ($73.33\%$ vs.\ $76.67\%$), while \textit{Far-Body} improved slightly ($66.67\% \to 68.33\%$).
+    \item \textbf{Model Confidence ($C_{\text{model}}$) and Margin:} Mean confidence after PCA was slightly higher in \textit{original} ($0.8350$ vs.\ $0.8279$) and \textit{rotation} ($0.8080$ vs.\ $0.7974$), and virtually identical under \textit{noise} ($0.8776$ vs.\ $0.8777$). As in the full feature space, \texttt{SVM (PCA-95)} exhibited overconfidence under \textit{noise} ($C_{\text{model}} = 0.8776$ despite $50.83\%$ accuracy), while still assigning higher mean confidence to correct predictions than to incorrect ones in every condition ($0.8678$ vs.\ $0.6887$ in \textit{original}; $0.9040$ vs.\ $0.8502$ in \textit{noise}; $0.8289$ vs.\ $0.7573$ in \textit{rotation}).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{SVM (\texttt{PCA-95}, $k=251$) Performance, Margin, and Confidence Across Conditions and Categories}
+\label{tab:svm_pca95_breakdown}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Condition & Category & $N$ & Accuracy (\%) & $C_{\text{model}}$ Mean (SD) & Margin Mean & $C_{\text{model}}$ (Correct) & $C_{\text{model}}$ (Incorrect) \\
+\midrule
+Original & All Images  & 360 & 81.67 & 0.8350 (0.1524) & 0.6700 & 0.8678 & 0.6887 \\
+Original & Head        & 90  & 76.67 & 0.8523 (0.1470) & 0.7046 & 0.9028 & 0.6862 \\
+Original & Near-Body   & 90  & 83.33 & 0.8314 (0.1676) & 0.6627 & 0.8747 & 0.6148 \\
+Original & Middle-Body & 90  & 85.56 & 0.8393 (0.1462) & 0.6786 & 0.8618 & 0.7057 \\
+Original & Far-Body    & 90  & 81.11 & 0.8170 (0.1479) & 0.6340 & 0.8340 & 0.7442 \\
+\midrule
+Noise    & All Images  & 240 & 50.83 & 0.8776 (0.1214) & 0.7552 & 0.9040 & 0.8502 \\
+Noise    & Head        & 60  & 48.33 & 0.8911 (0.1141) & 0.7823 & 0.8980 & 0.8847 \\
+Noise    & Near-Body   & 60  & 50.00 & 0.8746 (0.1214) & 0.7491 & 0.9261 & 0.8230 \\
+Noise    & Middle-Body & 60  & 50.00 & 0.8615 (0.1309) & 0.7229 & 0.8866 & 0.8363 \\
+Noise    & Far-Body    & 60  & 55.00 & 0.8832 (0.1196) & 0.7664 & 0.9052 & 0.8564 \\
+\midrule
+Rotation & All Images  & 240 & 70.83 & 0.8080 (0.1515) & 0.6161 & 0.8289 & 0.7573 \\
+Rotation & Head        & 60  & 71.67 & 0.8099 (0.1430) & 0.6199 & 0.8341 & 0.7489 \\
+Rotation & Near-Body   & 60  & 70.00 & 0.8182 (0.1628) & 0.6363 & 0.8521 & 0.7390 \\
+Rotation & Middle-Body & 60  & 73.33 & 0.8118 (0.1591) & 0.6235 & 0.8227 & 0.7816 \\
+Rotation & Far-Body    & 60  & 68.33 & 0.7923 (0.1426) & 0.5846 & 0.8065 & 0.7617 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/model_eval/svm_pca95_cm_roc.png}
+\caption{SVM (\texttt{PCA-95}, $k=251$) confusion matrices and ROC curves across \textit{original}, \textit{noise}, and \textit{rotation} test conditions.}
+\label{fig:svm_pca95_cm_roc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/model_eval/svm_pca95_category_acc_conf.png}
+\caption{SVM (\texttt{PCA-95}, $k=251$) accuracy (\%) and mean confidence ($C_{\text{model}}$) across object-scale categories and test conditions.}
+\label{fig:svm_pca95_cat_acc_conf}
+\end{figure}
+
+\newpage
+\subsection{MLP Performance After PCA Dimensionality Reduction (\texttt{PCA-95})}
+Projecting the $3{,}200$-dimensional C2 features onto principal components retaining at least $95\%$ of variance reduced input dimensionality to an average of $215.8$ components across cross-validation folds and yielded $k = 222$ principal components ($95.00\%$ variance explained, a $93.06\%$ dimensionality reduction) when fit on the full training split. Table~\ref{tab:mlp_pca_hyperparams} summarizes cross-validation performance across candidate MLP architectures on the PCA-reduced training data, selecting $(512, 128)$ with $L_2 = 0.010$ and dropout rate $0.3$ (mean validation $\text{AUC} = 0.9287$, mean validation accuracy $= 85.00\%$).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{TensorFlow MLP Hyperparameter Selection via Cross-Validation on \texttt{PCA-95} Training Data}
+\label{tab:mlp_pca_hyperparams}
+\begin{tabular}{ccccccc}
+\toprule
+Rank & Hidden Units & $L_2$ Reg. & Dropout Rate & Mean PCA Dims & Mean Val.\ AUC & Mean Val.\ Acc.\ (\%) \\
+\midrule
+1 & $(512, 128)$ & 0.010 & 0.3 & 215.8 & 0.9287 & 85.00 \\
+2 & $(256, 128)$ & 0.010 & 0.3 & 215.8 & 0.9273 & 84.67 \\
+3 & $(256,)$     & 0.001 & 0.2 & 215.8 & 0.9191 & 85.17 \\
+4 & $(128,)$     & 0.001 & 0.2 & 215.8 & 0.9140 & 83.17 \\
+5 & $(256, 128)$ & 0.001 & 0.2 & 215.8 & 0.9040 & 82.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As detailed in Table~\ref{tab:mlp_pca95_breakdown} and Figures~\ref{fig:mlp_pca95_cm_roc}--\ref{fig:mlp_pca95_cat_acc_conf}, \texttt{MLP (PCA-95)} improved over \texttt{MLP (Full-C2)} across key conditions and metrics:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Original Test Set ($N = 360$):} Accuracy increased by $+3.62$ percentage points from $79.44\%$ (\texttt{Full-C2}) to $83.06\%$ (\texttt{PCA-95}), and ROC-AUC rose from $0.8821$ to $0.9171$ ($+0.0350$), making \texttt{MLP (PCA-95)} our highest-performing model on normal test data. Accuracy rose across every object-scale category: \textit{Near-Body} ($90.00\% \to 91.11\%$), \textit{Middle-Body} ($83.33\% \to 88.89\%$), \textit{Far-Body} ($71.11\% \to 76.67\%$), and \textit{Head} ($73.33\% \to 75.56\%$).
+    \item \textbf{Noise Test Set ($N = 240$):} Overall accuracy edged up by $+1.25$ percentage points from $50.42\%$ to $51.67\%$, with ROC-AUC improving from $0.6851$ to $0.7075$ ($+0.0224$). As in \texttt{Full-C2}, predictions remained heavily skewed toward \textit{Non-Animal} ($228$ of $240$ trials), with \textit{Near-Body} reaching $55.00\%$ accuracy ($+5.00\%$) and \textit{Head} reaching $51.67\%$ ($+1.67\%$).
+    \item \textbf{Rotation Test Set ($N = 240$):} Overall accuracy remained unchanged at $65.83\%$, while ROC-AUC shifted slightly from $0.7544$ to $0.7499$ ($-0.0045$). Accuracy improved on \textit{Head} ($65.00\% \to 68.33\%$) and \textit{Far-Body} ($63.33\% \to 65.00\%$), stayed equal on \textit{Near-Body} ($68.33\%$), and decreased on \textit{Middle-Body} ($66.67\% \to 61.67\%$).
+    \item \textbf{Model Confidence ($C_{\text{model}}$) and Margin:} Mean confidence increased after PCA in \textit{original} ($0.9058 \to 0.9321$, margin $0.8116 \to 0.8641$) and \textit{rotation} ($0.8959 \to 0.9216$, margin $0.7919 \to 0.8432$), while slightly moderating from extreme overconfidence in \textit{noise} ($0.9751 \to 0.9562$, margin $0.9501 \to 0.9124$). Across all conditions, confidence remained higher on correct predictions than on incorrect ones ($0.9526$ vs.\ $0.8316$ in \textit{original}; $0.9687$ vs.\ $0.9428$ in \textit{noise}; $0.9441$ vs.\ $0.8782$ in \textit{rotation}).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{TensorFlow MLP (\texttt{PCA-95}, $k=222$) Performance, Margin, and Confidence Across Conditions and Categories}
+\label{tab:mlp_pca95_breakdown}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Condition & Category & $N$ & Accuracy (\%) & $C_{\text{model}}$ Mean (SD) & Margin Mean & $C_{\text{model}}$ (Correct) & $C_{\text{model}}$ (Incorrect) \\
+\midrule
+Original & All Images  & 360 & 83.06 & 0.9321 (0.1186) & 0.8641 & 0.9526 & 0.8316 \\
+Original & Head        & 90  & 75.56 & 0.9406 (0.1088) & 0.8812 & 0.9716 & 0.8449 \\
+Original & Near-Body   & 90  & 91.11 & 0.9365 (0.1126) & 0.8729 & 0.9428 & 0.8713 \\
+Original & Middle-Body & 90  & 88.89 & 0.9376 (0.1155) & 0.8753 & 0.9573 & 0.7808 \\
+Original & Far-Body    & 90  & 76.67 & 0.9135 (0.1357) & 0.8270 & 0.9399 & 0.8268 \\
+\midrule
+Noise    & All Images  & 240 & 51.67 & 0.9562 (0.0932) & 0.9124 & 0.9687 & 0.9428 \\
+Noise    & Head        & 60  & 51.67 & 0.9451 (0.1032) & 0.8902 & 0.9476 & 0.9424 \\
+Noise    & Near-Body   & 60  & 55.00 & 0.9438 (0.1097) & 0.8877 & 0.9772 & 0.9031 \\
+Noise    & Middle-Body & 60  & 50.00 & 0.9627 (0.0851) & 0.9255 & 0.9716 & 0.9539 \\
+Noise    & Far-Body    & 60  & 50.00 & 0.9731 (0.0681) & 0.9462 & 0.9784 & 0.9679 \\
+\midrule
+Rotation & All Images  & 240 & 65.83 & 0.9216 (0.1245) & 0.8432 & 0.9441 & 0.8782 \\
+Rotation & Head        & 60  & 68.33 & 0.9433 (0.0841) & 0.8866 & 0.9460 & 0.9375 \\
+Rotation & Near-Body   & 60  & 68.33 & 0.9134 (0.1375) & 0.8269 & 0.9411 & 0.8538 \\
+Rotation & Middle-Body & 60  & 61.67 & 0.9009 (0.1508) & 0.8017 & 0.9467 & 0.8271 \\
+Rotation & Far-Body    & 60  & 65.00 & 0.9289 (0.1142) & 0.8577 & 0.9430 & 0.9026 \\
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/model_eval/mlp_pca95_cm_roc.png}
+\caption{TensorFlow MLP (\texttt{PCA-95}, $k=222$) confusion matrices and ROC curves across \textit{original}, \textit{noise}, and \textit{rotation} test conditions.}
+\label{fig:mlp_pca95_cm_roc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../code/results/model_eval/mlp_pca95_category_acc_conf.png}
+\caption{TensorFlow MLP (\texttt{PCA-95}, $k=222$) accuracy (\%) and mean confidence ($C_{\text{model}}$) across object-scale categories and test conditions.}
+\label{fig:mlp_pca95_cat_acc_conf}
+\end{figure}
+
+\newpage
+\subsection{Comparison of SVM and MLP Classifiers on the PCA-Reduced Feature Space (\texttt{PCA-95})}
+Across the PCA-reduced C2 feature space (\texttt{PCA-95}, retaining $\ge 95\%$ of training variance) evaluated across all three test conditions (\textit{original}, \textit{noise}, and \textit{rotation}), MLP slightly edged out SVM in average ROC-AUC ($0.7915$ vs.\ $0.7897$) and outperformed SVM on normal \textit{original} test images ($83.06\%$ vs.\ $81.67\%$ accuracy; $0.9171$ vs.\ $0.9142$ AUC), whereas SVM achieved a slightly higher average accuracy across all three conditions ($67.78\%$ vs.\ $66.85\%$), stronger performance on \textit{rotation} ($70.83\%$ vs.\ $65.83\%$ accuracy; $0.7906$ vs.\ $0.7499$ AUC), and lower Brier scores across every condition (average $0.2345$ vs.\ $0.2832$). Meanwhile, MLP consistently reported higher mean confidence ($C_{\text{model}}$) across all three conditions (average $0.9366$ vs.\ $0.8402$ for SVM).
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of Classifiers on Normal Test Set (\texttt{PCA-95}, Original)}
+\label{tab:table2_pca_classifiers}
+\begin{tabular}{lcc}
+\toprule
+Metric & SVM & MLP \\
+\midrule
+Accuracy (\%) & 81.67 & 83.06 \\
+AUC           & 0.9142 & 0.9171 \\
+Brier Score   & 0.1196 & 0.1310 \\
+Mean Confidence ($C_{\text{model}}$) & 0.8350 & 0.9321  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of Classifiers on Modified Test Sets (Noise and Rotation, \texttt{PCA-95})}
+\label{tab:table3_pca_modified}
+\begin{tabular}{lcccc}
+\toprule
+Metric & SVM (Noisy) & SVM (Rotated) & MLP (Noisy) & MLP (Rotated) \\
+\midrule
+Accuracy (\%) & 50.83 & 70.83 & 51.67 & 65.83 \\
+AUC           & 0.6642 & 0.7906 & 0.7075 & 0.7499 \\
+Brier Score   & 0.3741 & 0.2098 & 0.4386 & 0.2800 \\
+Mean Confidence ($C_{\text{model}}$) & 0.8776 & 0.8080 & 0.9562  & 0.9216  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison of Classifiers Before and After PCA}
+Table~\ref{tab:table4_pca} compares SVM and MLP performance on the normal (\textit{original}) test set before and after applying PCA ($\ge 95\%$ variance retained on training data only). While PCA had only a minor effect on SVM, it produced a clear performance gain for MLP, reversing the ranking between the two classifiers on normal test images:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{SVM Before vs.\ After PCA:} Retaining $95\%$ variance ($k = 251$ components) resulted in a slight accuracy decrease of $-1.11$ percentage points ($82.78\% \to 81.67\%$) and a virtually unchanged ROC-AUC ($0.9153 \to 0.9142$, $-0.0011$), alongside a small increase in mean confidence ($0.8279 \to 0.8350$, $+0.0071$).
+    \item \textbf{MLP Before vs.\ After PCA:} Retaining $95\%$ variance ($k = 222$ components) improved MLP accuracy by $+3.62$ percentage points ($79.44\% \to 83.06\%$) and raised ROC-AUC by $+0.0350$ ($0.8821 \to 0.9171$), while increasing mean confidence from $0.9058$ to $0.9321$ ($+0.0263$).
+    \item \textbf{Cross-Classifier Shift After PCA:} Prior to PCA on the full feature space, SVM outperformed MLP in both accuracy ($82.78\%$ vs.\ $79.44\%$) and AUC ($0.9153$ vs.\ $0.8821$). After PCA, \texttt{MLP (PCA-95)} became the top-performing classifier on the original test set ($83.06\%$ accuracy vs.\ $81.67\%$ for \texttt{SVM (PCA-95)}; $0.9171$ AUC vs.\ $0.9142$ for \texttt{SVM (PCA-95)} and $0.9153$ for \texttt{SVM (Original)}), indicating that compressing high-dimensional C2 features helps suppress noise and overfitting for the MLP.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of Classifiers Before and After PCA ($\ge 95\%$ Variance, Original Test Set)}
+\label{tab:table4_pca}
+\begin{tabular}{lcccc}
+\toprule
+Metric & SVM (Original) & SVM (PCA) & MLP (Original) & MLP (PCA) \\
+\midrule
+Accuracy (\%) & 82.78 & 81.67 & 79.44 & 83.06 \\
+AUC           & 0.9153 & 0.9142 & 0.8821 & 0.9171 \\
+Mean Confidence ($C_{\text{model}}$) & 0.8279 & 0.8350 & 0.9058 & 0.9321 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Questions and Discussion on Dimension Reduction (PCA)}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{How does PCA affect the performance of the SVM and MLP classifiers? Does it improve or degrade performance?}
+    PCA has an asymmetric effect across the two classifiers and test conditions (Table~\ref{tab:all_conditions_model_comp}):
+    \begin{itemize}[leftmargin=*]
+        \item \textbf{MLP:} PCA \emph{improves} performance on \textit{original} test data—raising accuracy from $79.44\%$ to $83.06\%$ ($+3.62\%$) and ROC-AUC from $0.8821$ to $0.9171$ ($+0.0350$)—and slightly improves \textit{noise} performance from $50.42\%$ to $51.67\%$ accuracy ($+1.25\%$) and $0.6851$ to $0.7075$ AUC ($+0.0224$), while \textit{rotation} accuracy remains unchanged at $65.83\%$ with a slight AUC shift from $0.7544$ to $0.7499$ ($-0.0045$).
+        \item \textbf{SVM:} PCA \emph{slightly degrades} accuracy on \textit{original} ($82.78\% \to 81.67\%$, $-1.11\%$) and \textit{rotation} ($72.50\% \to 70.83\%$, $-1.67\%$) while keeping ROC-AUC virtually identical ($0.9153 \to 0.9142$ on \textit{original}; $0.7896 \to 0.7906$ on \textit{rotation}), and slightly improves \textit{noise} accuracy ($50.00\% \to 50.83\%$, $+0.83\%$) and AUC ($0.6583 \to 0.6642$, $+0.0059$).
+    \end{itemize}
+
+    \item \textbf{How does the computational efficiency change after applying PCA?}
+    Retaining $\ge 95\%$ of variance compresses the $3{,}200$-dimensional C2 feature space into roughly $215.8$--$251$ principal components (over a $92\%$ reduction in feature dimensionality). Reducing the input vector size shrinks the input layer and first-layer weight matrices for the MLP and lowers the feature-space dimensionality processed during cross-validation and inference for both classifiers, substantially reducing per-pass compute and memory overhead once the PCA projection is fit on the training data.
+
+    \item \textbf{What are the advantages and disadvantages of using PCA for dimension reduction in this context?}
+    \begin{itemize}[leftmargin=*]
+        \item \textbf{Advantages:} PCA filters out lower-variance directions that can contribute to overfitting in high-dimensional C2 representations—evidenced by the $+3.62\%$ accuracy and $+0.0350$ AUC boost for MLP on \textit{original} images and slight gains under \textit{noise} for both models—while speeding up downstream classifier training and evaluation.
+        \item \textbf{Disadvantages:} Because PCA is unsupervised and discards up to $5\%$ of variance (along with any discriminative signal residing in lower-variance components or specific visual orientations), it can cause modest accuracy losses when fine-grained feature details matter—such as the $-1.11\%$ drop on \textit{original} and $-1.67\%$ drop on \textit{rotation} for SVM—and does not prevent chance-level accuracy under severe Gaussian noise ($50.83\%$ for SVM and $51.67\%$ for MLP).
+    \end{itemize}
+\end{enumerate}
+
+\section{Comparing Confidence and Performance}
+Confidence must not be interpreted as accuracy, as both human participants and classifiers can exhibit high confidence on incorrect trials. Across all test conditions on \texttt{Full-C2}, human participants ($N = 2$ subjects, \texttt{MEAN\_ALL\_SUBJECTS}) achieved a mean accuracy of $82.64\%$ with a mean normalized confidence of $C_{\text{human}} = 0.9298 \in [0, 1]$, whereas SVM achieved $68.43\%$ mean accuracy with $C_{\text{model}} = 0.8343 \in [0.5, 1]$ and MLP achieved $65.23\%$ mean accuracy with $C_{\text{model}} = 0.9256 \in [0.5, 1]$.
+
+\subsection{Confidence vs.\ Accuracy Across Categories and Conditions}
+Comparing accuracy against mean confidence across categories and conditions reveals clear dissociations where confidence stays high or increases even as accuracy drops:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Noise Condition (Severe Model Accuracy--Confidence Divergence):} Under \textit{noise}, human accuracy remained relatively high at $79.79\%$ with $C_{\text{human}} = 0.9307$, whereas SVM accuracy fell to $50.00\%$ ($C_{\text{model}} = 0.8777$, up from $0.8279$ on \textit{original}) and MLP accuracy fell to $50.42\%$ while its mean confidence rose to its highest level across all settings ($C_{\text{model}} = 0.9751$, up from $0.9058$ on \textit{original}).
+    \item \textbf{Rotation Condition (Scale-Specific Drops in Accuracy):} Under \textit{rotation}, human accuracy dropped from $89.17\%$ to $78.96\%$ overall—most sharply on \textit{Far-Body} ($83.89\% \to 65.84\%$)—yet human mean confidence remained virtually unchanged ($0.9304 \to 0.9284$ overall, and rising to $0.9422$ on \textit{Far-Body}). Similarly, on \textit{Far-Body} under \textit{rotation}, MLP accuracy dropped to $63.33\%$ while confidence remained high at $0.9174$.
+    \item \textbf{Category Differences on Normal Images:} On \textit{original} images, human accuracy peaked on \textit{Middle-Body} ($96.67\%$, $C_{\text{human}} = 0.9432$) and was lowest on \textit{Far-Body} ($83.89\%$, $C_{\text{human}} = 0.8991$). For MLP on \textit{original} data, \textit{Near-Body} achieved the highest accuracy ($90.00\%$, $C_{\text{model}} = 0.9064$) while \textit{Far-Body} had the lowest ($71.11\%$, $C_{\text{model}} = 0.8987$).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\tiny
+\caption{Accuracy and Mean Confidence Across Conditions and Categories (Human vs.\ \texttt{Full-C2} SVM and MLP)}
+\label{tab:sec6_3_acc_conf}
+\begin{tabular}{llcccccc}
+\toprule
+Condition & Category & Human Acc (\%) & Human $C_{\text{human}}$ & SVM Acc (\%) & SVM $C_{\text{model}}$ & MLP Acc (\%) & MLP $C_{\text{model}}$ \\
+\midrule
+original & All Images  & 89.17 & 0.9304 & 82.78 & 0.8279 & 79.44 & 0.9058 \\
+original & Head        & 87.23 & 0.9313 & 81.11 & 0.8446 & 73.33 & 0.8932 \\
+original & Near-Body   & 88.89 & 0.9480 & 83.33 & 0.8289 & 90.00 & 0.9064 \\
+original & Middle-Body & 96.67 & 0.9432 & 86.67 & 0.8313 & 83.33 & 0.9249 \\
+original & Far-Body    & 83.89 & 0.8991 & 80.00 & 0.8066 & 71.11 & 0.8987 \\
+\midrule
+rotation & All Images  & 78.96 & 0.9284 & 72.50 & 0.7974 & 65.83 & 0.8959 \\
+rotation & Head        & 85.84 & 0.9167 & 73.33 & 0.8036 & 65.00 & 0.8893 \\
+rotation & Near-Body   & 81.67 & 0.9220 & 73.33 & 0.8059 & 68.33 & 0.8872 \\
+rotation & Middle-Body & 82.50 & 0.9324 & 76.67 & 0.8047 & 66.67 & 0.8897 \\
+rotation & Far-Body    & 65.84 & 0.9422 & 66.67 & 0.7756 & 63.33 & 0.9174 \\
+\midrule
+noise    & All Images  & 79.79 & 0.9307 & 50.00 & 0.8777 & 50.42 & 0.9751 \\
+noise    & Head        & 85.00 & 0.9477 & 48.33 & 0.8807 & 50.00 & 0.9592 \\
+noise    & Near-Body   & 84.17 & 0.9391 & 50.00 & 0.8800 & 50.00 & 0.9791 \\
+noise    & Middle-Body & 82.50 & 0.9162 & 51.67 & 0.8699 & 51.67 & 0.9880 \\
+noise    & Far-Body    & 67.50 & 0.9197 & 50.00 & 0.8802 & 50.00 & 0.9740 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Confidence on Correct vs.\ Incorrect Trials}
+Across almost all conditions and categories, mean confidence was higher on correct trials/predictions than on incorrect ones, although the separation narrowed substantially under \textit{rotation} and \textit{noise} (Table~\ref{tab:sec6_3_corr_incorr}):
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Human Confidence (Correct vs.\ Incorrect):} On \textit{original} trials overall, human confidence averaged $0.9518$ when correct versus $0.7530$ when incorrect ($\Delta = +0.1988$). Under \textit{rotation} ($0.9416$ vs.\ $0.8720$, $\Delta = +0.0696$) and \textit{noise} ($0.9422$ vs.\ $0.8848$, $\Delta = +0.0574$), confidence on incorrect trials rose sharply, reducing metacognitive separation.
+    \item \textbf{SVM Confidence (Correct vs.\ Incorrect):} SVM separated correct from incorrect predictions by $\Delta = +0.1605$ on \textit{original} ($0.8555$ vs.\ $0.6950$), but this gap shrank to $+0.0571$ on \textit{rotation} ($0.8131$ vs.\ $0.7560$) and $+0.0578$ on \textit{noise} ($0.9066$ vs.\ $0.8488$), and was slightly negative on \textit{rotation} \textit{Middle-Body} ($0.8043$ vs.\ $0.8058$, $\Delta = -0.0015$).
+    \item \textbf{MLP Confidence (Correct vs.\ Incorrect):} MLP maintained high confidence on both outcomes, with differences of $+0.1215$ on \textit{original} ($0.9308$ vs.\ $0.8093$), $+0.0524$ on \textit{rotation} ($0.9138$ vs.\ $0.8614$), and only $+0.0233$ on \textit{noise} ($0.9866$ vs.\ $0.9633$).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\tiny
+\caption{Mean Confidence on Correct vs.\ Incorrect Trials/Predictions (\texttt{Full-C2})}
+\label{tab:sec6_3_corr_incorr}
+\begin{tabular}{llcccccc}
+\toprule
+Condition & Category & Human Corr / Incorr & $\Delta_{\text{Human}}$ & SVM Corr / Incorr & $\Delta_{\text{SVM}}$ & MLP Corr / Incorr & $\Delta_{\text{MLP}}$ \\
+\midrule
+original & All Images  & 0.9518 / 0.7530 & +0.1988 & 0.8555 / 0.6950 & +0.1605 & 0.9308 / 0.8093 & +0.1215 \\
+original & Head        & 0.9624 / 0.7220 & +0.2404 & 0.8757 / 0.7111 & +0.1646 & 0.9223 / 0.8133 & +0.1090 \\
+original & Near-Body   & 0.9716 / 0.7482 & +0.2234 & 0.8697 / 0.6252 & +0.2445 & 0.9152 / 0.8272 & +0.0880 \\
+original & Middle-Body & 0.9456 / 0.8420 & +0.1036 & 0.8481 / 0.7223 & +0.1258 & 0.9558 / 0.7704 & +0.1854 \\
+original & Far-Body    & 0.9275 / 0.7476 & +0.1799 & 0.8282 / 0.7199 & +0.1083 & 0.9300 / 0.8218 & +0.1082 \\
+\midrule
+rotation & All Images  & 0.9416 / 0.8720 & +0.0696 & 0.8131 / 0.7560 & +0.0571 & 0.9138 / 0.8614 & +0.0524 \\
+rotation & Head        & 0.9305 / 0.8177 & +0.1128 & 0.8218 / 0.7535 & +0.0683 & 0.9035 / 0.8630 & +0.0405 \\
+rotation & Near-Body   & 0.9496 / 0.7989 & +0.1507 & 0.8285 / 0.7437 & +0.0848 & 0.9211 / 0.8140 & +0.1071 \\
+rotation & Middle-Body & 0.9396 / 0.8864 & +0.0532 & 0.8043 / 0.8058 & $-0.0015$ & 0.8946 / 0.8799 & +0.0147 \\
+rotation & Far-Body    & 0.9494 / 0.9280 & +0.0214 & 0.7969 / 0.7329 & +0.0640 & 0.9367 / 0.8842 & +0.0525 \\
+\midrule
+noise    & All Images  & 0.9422 / 0.8848 & +0.0574 & 0.9066 / 0.8488 & +0.0578 & 0.9866 / 0.9633 & +0.0233 \\
+noise    & Head        & 0.9594 / 0.8893 & +0.0701 & 0.8915 / 0.8705 & +0.0210 & 0.9685 / 0.9498 & +0.0187 \\
+noise    & Near-Body   & 0.9403 / 0.9352 & +0.0051 & 0.9318 / 0.8282 & +0.1036 & 0.9982 / 0.9600 & +0.0382 \\
+noise    & Middle-Body & 0.9332 / 0.8232 & +0.1100 & 0.8789 / 0.8603 & +0.0186 & 0.9942 / 0.9813 & +0.0129 \\
+noise    & Far-Body    & 0.9354 / 0.8882 & +0.0472 & 0.9247 / 0.8357 & +0.0890 & 0.9854 / 0.9626 & +0.0228 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Visual Comparison and Discussion of Condition \& Classifier Effects}
+Figures~\ref{fig:sec6_3_acc} and~\ref{fig:sec6_3_conf} compare accuracy and confidence across categories and conditions—keeping human confidence on $[0, 1]$ and model confidence on $[0.5, 1]$—while Figure~\ref{fig:sec6_3_corr_incorr} illustrates model confidence split by prediction correctness.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../code/results/model_eval/accuracy_by_category_condition.png}
+    \caption{Accuracy (\%) across object scale categories and test conditions (\textit{original}, \textit{rotation}, and \textit{noise}) for human participants (mean across subjects) and \texttt{Full-C2} SVM and MLP classifiers.}
+    \label{fig:sec6_3_acc}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../code/results/model_eval/confidence_by_category_condition.png}
+    \caption{Mean confidence across categories and conditions on explicit scales: normalized human confidence $C_{\text{human}} \in [0, 1]$ (left) and model confidence $C_{\text{model}} = \max\{P_1(x), P_0(x)\} \in [0.5, 1]$ for \texttt{Full-C2} SVM (center) and MLP (right).}
+    \label{fig:sec6_3_conf}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../code/results/model_eval/correct_vs_incorrect_confidence.png}
+    \caption{Mean model confidence ($C_{\text{model}}$) on correct versus incorrect predictions across categories for \texttt{Full-C2} SVM (left) and MLP (right).}
+    \label{fig:sec6_3_corr_incorr}
+\end{figure}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Do Noise and Rotation Reduce Confidence and Track Accuracy?} Neither human participants nor classifiers showed a straightforward decrease in confidence matching accuracy drops. Humans maintained high confidence ($0.9284$--$0.9307$) across all conditions despite accuracy falling from $89.17\%$ to $78.96\%$ (\textit{rotation}) and $79.79\%$ (\textit{noise}). SVM confidence dipped under \textit{rotation} ($0.8279 \to 0.7974$) alongside accuracy ($82.78\% \to 72.50\%$), but jumped under \textit{noise} ($0.8777$) even as accuracy fell to $50.00\%$; MLP confidence dropped only slightly under \textit{rotation} ($0.9058 \to 0.8959$) and surged under \textit{noise} ($0.9751$) despite $50.42\%$ accuracy.
+    \item \textbf{SVM vs.\ MLP Confidence and Classification Performance:} MLP consistently produced higher mean confidence than SVM across all conditions ($0.9256$ vs.\ $0.8343$ overall), yet achieved lower overall accuracy ($65.23\%$ vs.\ $68.43\%$) and lower accuracy on \textit{original} ($79.44\%$ vs.\ $82.78\%$) and \textit{rotation} ($65.83\%$ vs.\ $72.50\%$) test sets. Thus, higher mean confidence does not correspond to better classification performance in this setting.
+\end{itemize}
+
+\subsection{Discussion and Questions}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Compare the confidence scores of SVM and MLP. Does the classifier with higher mean confidence also achieve higher accuracy?}
+    No. Across \texttt{Full-C2} test conditions, MLP consistently exhibited higher mean confidence ($C_{\text{model}}$) than SVM: $0.9058$ vs.\ $0.8279$ on \textit{original}, $0.8959$ vs.\ $0.7974$ on \textit{rotation}, and $0.9751$ vs.\ $0.8777$ on \textit{noise}. However, SVM achieved higher accuracy on \textit{original} ($82.78\%$ vs.\ $79.44\%$) and \textit{rotation} ($72.50\%$ vs.\ $65.83\%$), while both models performed near chance on \textit{noise} ($50.00\%$ for SVM vs.\ $50.42\%$ for MLP). Thus, higher mean confidence does not correspond to higher classification accuracy.
+
+    \item \textbf{How does model confidence differ between correct and incorrect predictions?}
+    Across almost all conditions and categories, mean model confidence is higher on correct predictions than on incorrect ones, but the gap narrows sharply under visual perturbations. On \texttt{Full-C2} \textit{original} data, SVM averaged $0.8555$ on correct predictions vs.\ $0.6950$ on incorrect predictions ($\Delta = +0.1605$), and MLP averaged $0.9308$ vs.\ $0.8093$ ($\Delta = +0.1215$). Under \textit{rotation}, the difference dropped to $+0.0571$ for SVM ($0.8131$ vs.\ $0.7560$) and $+0.0524$ for MLP ($0.9138$ vs.\ $0.8614$), and under \textit{noise} it was $+0.0578$ for SVM ($0.9066$ vs.\ $0.8488$) and only $+0.0233$ for MLP ($0.9866$ vs.\ $0.9633$), showing that both classifiers remain highly confident even when making errors.
+
+    \item \textbf{How do noise, rotation, and PCA affect model confidence and human confidence?}
+    \begin{itemize}[leftmargin=*]
+        \item \textbf{Noise:} Human normalized confidence ($C_{\text{human}}$) stayed virtually unchanged ($0.9307$ on \textit{noise} vs.\ $0.9304$ on \textit{original}), whereas model confidence increased on noisy images ($0.8777$ for SVM and $0.9751$ for MLP on \texttt{Full-C2}; $0.8776$ and $0.9562$ on \texttt{PCA-95}) despite near-chance accuracy ($50.00\%$--$51.67\%$).
+        \item \textbf{Rotation:} Human overall mean confidence remained stable ($0.9284$ vs.\ $0.9304$ on \textit{original}), while \texttt{Full-C2} confidence dipped slightly for SVM ($0.7974$ vs.\ $0.8279$) and MLP ($0.8959$ vs.\ $0.9058$), with similar patterns on \texttt{PCA-95} ($0.8080$ for SVM and $0.9216$ for MLP).
+        \item \textbf{PCA:} Compressing C2 features to \texttt{PCA-95} slightly increased mean confidence on \textit{original} images for both SVM ($0.8279 \to 0.8350$) and MLP ($0.9058 \to 0.9321$), while slightly lowering MLP noise confidence ($0.9751 \to 0.9562$) and keeping SVM noise confidence essentially unchanged ($0.8777 \to 0.8776$).
+    \end{itemize}
+
+    \item \textbf{Do human confidence ratings track human accuracy across categories and conditions? Give examples from your results.}
+    Human confidence only partially tracks accuracy and frequently remains high even when accuracy drops substantially. For example, on \texttt{Full-C2} \textit{original} images, \textit{Middle-Body} showed both very high accuracy ($96.67\%$) and high confidence ($0.9432$), while \textit{Far-Body} had lower accuracy ($83.89\%$) and lower confidence ($0.8991$). Conversely, under \textit{rotation} on \textit{Far-Body}, human accuracy dropped sharply from $83.89\%$ to $65.84\%$, yet human confidence rose to $0.9422$; similarly, under \textit{noise} on \textit{Far-Body}, accuracy fell to $67.50\%$ while confidence remained high at $0.9197$.
+
+    \item \textbf{Are the model's probability estimates calibrated? What does the reliability diagram or Brier score indicate? (Optional.)}
+    No—especially under \textit{noise} and for the MLP, probability estimates are overconfident and poorly calibrated. On \texttt{PCA-95}, Brier scores worsened from \textit{original} ($0.1196$ for SVM, $0.1310$ for MLP) to \textit{rotation} ($0.2098$ for SVM, $0.2800$ for MLP) and deteriorated markedly under \textit{noise} ($0.3741$ for SVM, $0.4386$ for MLP), consistent with reliability curves lying below the diagonal when high predicted probabilities correspond to near-chance ($50\%$) accuracy.
+
+    \item \textbf{What are the limitations of comparing subjective human confidence with classifier probability estimates?}
+    Human confidence ($C_{\text{human}} = R_i / 100 \in [0, 1]$) is a subjective metacognitive self-report shaped by perceptual heuristics, individual rating scales/biases, task instructions, and post-decision monitoring, whereas model confidence ($C_{\text{model}} = \max\{P_1(x), P_0(x)\} \in [0.5, 1]$) is an analytical output bounded below by $0.5$ in binary classification and governed by decision-boundary geometry, class priors, and probability calibration rather than subjective awareness of error.
+\end{enumerate}
+
+\end{document}

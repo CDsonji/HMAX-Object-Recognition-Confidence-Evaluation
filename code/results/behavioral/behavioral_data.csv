@@ -2879,3 +2879,4 @@ subject_id,block,trial,stimulus_id,filepath,model_split,true_label,category,grou
 402100526,12,118,test_farbody_non-animal_0026,data\test\farbody\non-animal\test_farbody_non-animal_0026.png,test,Non-Animal,Far-Body,farbody,rotation,79.28,-1,Non-Animal,1,100.0,1.0,266.4,399.26
 402100526,12,119,test_heads_animal_0061,data\test\heads\animal\test_heads_animal_0061.png,test,Animal,Head,heads,rotation,-107.13,-1,Non-Animal,0,100.0,1.0,306.71,4425.71
 402100526,12,120,test_farbody_non-animal_0001,data\test\farbody\non-animal\test_farbody_non-animal_0001.png,test,Non-Animal,Far-Body,farbody,rotation,115.0,-1,Non-Animal,1,100.0,1.0,550.41,549.35
+

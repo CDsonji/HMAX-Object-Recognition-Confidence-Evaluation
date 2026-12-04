@@ -11,6 +11,18 @@ CATEGORIES_ORDER = ["All Images", "Head", "Near-Body", "Middle-Body", "Far-Body"
 OVERALL_CATEGORIES_ORDER = ["All Images", "Head", "Near-Body", "Middle-Body", "Far-Body"]
 
 
+def _mean_or_nan(series):
+    s = pd.to_numeric(series, errors="coerce").dropna()
+    return float(s.mean()) if len(s) > 0 else np.nan
+
+
+def _sd_or_nan(series):
+    s = pd.to_numeric(series, errors="coerce").dropna()
+    if len(s) == 0:
+        return np.nan
+    return float(s.std(ddof=1)) if len(s) > 1 else 0.0
+
+
 def compute_group_stats(df_sub):
     valid = df_sub.dropna(subset=["correctness"])
     n_total = len(df_sub)
@@ -20,6 +32,8 @@ def compute_group_stats(df_sub):
         return {
             "n_total": int(n_total),
             "n_valid": 0,
+            "n_correct": 0,
+            "n_incorrect": 0,
             "accuracy_pct": np.nan,
             "rt_mean_ms": np.nan,
             "rt_sd_ms": np.nan,
@@ -27,6 +41,14 @@ def compute_group_stats(df_sub):
             "conf_sd_100": np.nan,
             "conf_mean_norm": np.nan,
             "conf_sd_norm": np.nan,
+            "conf_correct_mean_100": np.nan,
+            "conf_correct_sd_100": np.nan,
+            "conf_incorrect_mean_100": np.nan,
+            "conf_incorrect_sd_100": np.nan,
+            "conf_correct_mean_norm": np.nan,
+            "conf_correct_sd_norm": np.nan,
+            "conf_incorrect_mean_norm": np.nan,
+            "conf_incorrect_sd_norm": np.nan,
         }
 
     conf_100 = pd.to_numeric(valid["confidence_0_100"], errors="coerce")
@@ -38,9 +60,19 @@ def compute_group_stats(df_sub):
     rt_ms = pd.to_numeric(valid["decision_rt_ms"], errors="coerce")
     corr = pd.to_numeric(valid["correctness"], errors="coerce")
 
+    corr_mask = corr == 1
+    incorr_mask = corr == 0
+
+    conf_corr_100 = conf_100[corr_mask]
+    conf_incorr_100 = conf_100[incorr_mask]
+    conf_corr_norm = conf_norm[corr_mask]
+    conf_incorr_norm = conf_norm[incorr_mask]
+
     return {
         "n_total": int(n_total),
         "n_valid": int(n_valid),
+        "n_correct": int(corr_mask.sum()),
+        "n_incorrect": int(incorr_mask.sum()),
         "accuracy_pct": round(float(corr.mean() * 100.0), 2),
         "rt_mean_ms": round(float(rt_ms.mean()), 2),
         "rt_sd_ms": round(float(rt_ms.std(ddof=1)) if n_valid > 1 else 0.0, 2),
@@ -48,6 +80,14 @@ def compute_group_stats(df_sub):
         "conf_sd_100": round(float(conf_100.std(ddof=1)) if n_valid > 1 else 0.0, 2),
         "conf_mean_norm": round(float(conf_norm.mean()), 4),
         "conf_sd_norm": round(float(conf_norm.std(ddof=1)) if n_valid > 1 else 0.0, 4),
+        "conf_correct_mean_100": round(_mean_or_nan(conf_corr_100), 2) if pd.notna(_mean_or_nan(conf_corr_100)) else np.nan,
+        "conf_correct_sd_100": round(_sd_or_nan(conf_corr_100), 2) if pd.notna(_sd_or_nan(conf_corr_100)) else np.nan,
+        "conf_incorrect_mean_100": round(_mean_or_nan(conf_incorr_100), 2) if pd.notna(_mean_or_nan(conf_incorr_100)) else np.nan,
+        "conf_incorrect_sd_100": round(_sd_or_nan(conf_incorr_100), 2) if pd.notna(_sd_or_nan(conf_incorr_100)) else np.nan,
+        "conf_correct_mean_norm": round(_mean_or_nan(conf_corr_norm), 4) if pd.notna(_mean_or_nan(conf_corr_norm)) else np.nan,
+        "conf_correct_sd_norm": round(_sd_or_nan(conf_corr_norm), 4) if pd.notna(_sd_or_nan(conf_corr_norm)) else np.nan,
+        "conf_incorrect_mean_norm": round(_mean_or_nan(conf_incorr_norm), 4) if pd.notna(_mean_or_nan(conf_incorr_norm)) else np.nan,
+        "conf_incorrect_sd_norm": round(_sd_or_nan(conf_incorr_norm), 4) if pd.notna(_sd_or_nan(conf_incorr_norm)) else np.nan,
     }
 
 
@@ -74,10 +114,13 @@ def format_block_text_entry(block_df, block_num, condition):
     acc = valid["correctness"].mean() * 100.0 if len(valid) else np.nan
     rt = valid["decision_rt_ms"].mean() if len(valid) else np.nan
     conf = valid["confidence_0_100"].mean() if len(valid) else np.nan
+    conf_corr = valid.loc[valid["correctness"] == 1, "confidence_0_100"].mean() if (valid["correctness"] == 1).any() else np.nan
+    conf_incorr = valid.loc[valid["correctness"] == 0, "confidence_0_100"].mean() if (valid["correctness"] == 0).any() else np.nan
 
     lines = [
         f"Block {block_num} Complete! [{str(condition).upper()}] (Valid trials: {len(valid)}/{len(block_df)})",
-        f"Overall — Accuracy: {acc:.1f}% | Mean RT: {rt:.0f} ms | Mean Confidence: {conf:.1f}",
+        f"Overall — Accuracy: {acc:.1f}% | Mean RT: {rt:.0f} ms | Mean Conf: {conf:.1f} "
+        f"(Corr: {conf_corr:.1f} | Incorr: {conf_incorr:.1f})",
         "",
         "Category Breakdown:",
     ]
@@ -86,10 +129,13 @@ def format_block_text_entry(block_df, block_num, condition):
         sub = block_df[block_df["category"] == cat]
         sub_valid = sub.dropna(subset=["correctness"])
         if len(sub_valid) > 0:
+            c_corr = sub_valid.loc[sub_valid["correctness"] == 1, "confidence_0_100"].mean() if (sub_valid["correctness"] == 1).any() else np.nan
+            c_incorr = sub_valid.loc[sub_valid["correctness"] == 0, "confidence_0_100"].mean() if (sub_valid["correctness"] == 0).any() else np.nan
             lines.append(
                 f"  {cat:<12}: Acc {sub_valid['correctness'].mean() * 100:5.1f}% | "
                 f"RT {sub_valid['decision_rt_ms'].mean():5.0f} ms | "
-                f"Conf {sub_valid['confidence_0_100'].mean():5.1f}"
+                f"Conf {sub_valid['confidence_0_100'].mean():5.1f} "
+                f"(C:{c_corr:5.1f} / I:{c_incorr:5.1f})"
             )
 
     return "\n".join(lines) + "\n" + ("=" * 65) + "\n"
@@ -102,7 +148,9 @@ def recover_block_summaries(subj, subj_df, out_dir):
 
     subj_df = subj_df.copy()
     subj_df["block_num"] = pd.to_numeric(subj_df["block"], errors="coerce")
-    subj_df = subj_df.dropna(subset=["block_num"]).sort_values(["block_num", "trial"] if "trial" in subj_df.columns else ["block_num"])
+    subj_df = subj_df.dropna(subset=["block_num"]).sort_values(
+        ["block_num", "trial"] if "trial" in subj_df.columns else ["block_num"]
+    )
 
     csv_rows = []
     txt_entries = []
@@ -161,6 +209,8 @@ def recover_all_summaries(trial_csv_path=TRIAL_CSV_PATH, out_dir=BEHAVIORAL_DIR)
             raw_df[col] = pd.to_numeric(raw_df[col], errors="coerce")
     if "confidence_norm" in raw_df.columns:
         raw_df["confidence_norm"] = pd.to_numeric(raw_df["confidence_norm"], errors="coerce")
+    elif "confidence_0_100" in raw_df.columns:
+        raw_df["confidence_norm"] = raw_df["confidence_0_100"] / 100.0
 
     dedup_cols = [c for c in ["subject_id", "block", "trial", "stimulus_id"] if c in raw_df.columns]
     clean_df = raw_df.drop_duplicates(subset=dedup_cols, keep="last").copy() if dedup_cols else raw_df.copy()
@@ -223,6 +273,14 @@ def recover_all_summaries(trial_csv_path=TRIAL_CSV_PATH, out_dir=BEHAVIORAL_DIR)
             sd_conf_100=("conf_mean_100", "std"),
             mean_conf_norm=("conf_mean_norm", "mean"),
             sd_conf_norm=("conf_mean_norm", "std"),
+            mean_conf_correct_100=("conf_correct_mean_100", "mean"),
+            sd_conf_correct_100=("conf_correct_mean_100", "std"),
+            mean_conf_incorrect_100=("conf_incorrect_mean_100", "mean"),
+            sd_conf_incorrect_100=("conf_incorrect_mean_100", "std"),
+            mean_conf_correct_norm=("conf_correct_mean_norm", "mean"),
+            sd_conf_correct_norm=("conf_correct_mean_norm", "std"),
+            mean_conf_incorrect_norm=("conf_incorrect_mean_norm", "mean"),
+            sd_conf_incorrect_norm=("conf_incorrect_mean_norm", "std"),
         )
         .round(4)
     )

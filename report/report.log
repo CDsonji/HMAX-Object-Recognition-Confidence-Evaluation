@@ -1,0 +1,781 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.15)  4 DEC 2026 23:19
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
+**report.tex
+(./report.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/base/size11.clo
+File: size11.clo 2025/01/22 v1.4n Standard LaTeX file (size option)
+)
+\c@part=\count275
+\c@section=\count276
+\c@subsection=\count277
+\c@subsubsection=\count278
+\c@paragraph=\count279
+\c@subparagraph=\count280
+\c@figure=\count281
+\c@table=\count282
+\abovecaptionskip=\skip49
+\belowcaptionskip=\skip50
+\bibindent=\dimen148
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/base/inputenc.sty
+Package: inputenc 2024/02/08 v1.3d Input encoding file
+\inpenc@prehook=\toks17
+\inpenc@posthook=\toks18
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/base/fontenc.sty
+Package: fontenc 2025/07/18 v2.1d Standard LaTeX package
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/geometry/geometry.sty
+Package: geometry 2020/01/02 v5.9 Page Geometry
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/graphics/keyval.sty
+Package: keyval 2022/05/29 v1.15 key=value parser (DPC)
+\KV@toks@=\toks19
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/iftex/ifvtex.sty
+Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/iftex/iftex.sty
+Package: iftex 2024/12/12 v1.0g TeX engine tests
+))
+\Gm@cnth=\count283
+\Gm@cntv=\count284
+\c@Gm@tempcnt=\count285
+\Gm@bindingoffset=\dimen149
+\Gm@wd@mp=\dimen150
+\Gm@odd@mp=\dimen151
+\Gm@even@mp=\dimen152
+\Gm@layoutwidth=\dimen153
+\Gm@layoutheight=\dimen154
+\Gm@layouthoffset=\dimen155
+\Gm@layoutvoffset=\dimen156
+\Gm@dimlist=\toks20
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/amsmath/amsmath.sty
+Package: amsmath 2025/07/09 v2.17z AMS math features
+\@mathmargin=\skip51
+
+For additional information on amsmath, use the `?' option.
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/amsmath/amstext.sty
+Package: amstext 2024/11/17 v2.01 AMS text
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/amsmath/amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks21
+\ex@=\dimen157
+))
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/amsmath/amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen158
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/amsmath/amsopn.sty
+Package: amsopn 2022/04/08 v2.04 operator names
+)
+\inf@bad=\count286
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count287
+\leftroot@=\count288
+LaTeX Info: Redefining \overline on input line 398.
+LaTeX Info: Redefining \colon on input line 409.
+\classnum@=\count289
+\DOTSCASE@=\count290
+LaTeX Info: Redefining \ldots on input line 495.
+LaTeX Info: Redefining \dots on input line 498.
+LaTeX Info: Redefining \cdots on input line 619.
+\Mathstrutbox@=\box53
+\strutbox@=\box54
+LaTeX Info: Redefining \big on input line 721.
+LaTeX Info: Redefining \Big on input line 722.
+LaTeX Info: Redefining \bigg on input line 723.
+LaTeX Info: Redefining \Bigg on input line 724.
+\big@size=\dimen159
+LaTeX Font Info:    Redeclaring font encoding OML on input line 742.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 743.
+\macc@depth=\count291
+LaTeX Info: Redefining \bmod on input line 904.
+LaTeX Info: Redefining \pmod on input line 909.
+LaTeX Info: Redefining \smash on input line 939.
+LaTeX Info: Redefining \relbar on input line 969.
+LaTeX Info: Redefining \Relbar on input line 970.
+\c@MaxMatrixCols=\count292
+\dotsspace@=\muskip17
+\c@parentequation=\count293
+\dspbrk@lvl=\count294
+\tag@help=\toks22
+\row@=\count295
+\column@=\count296
+\maxfields@=\count297
+\andhelp@=\toks23
+\eqnshift@=\dimen160
+\alignsep@=\dimen161
+\tagshift@=\dimen162
+\tagwidth@=\dimen163
+\totwidth@=\dimen164
+\lineht@=\dimen165
+\@envbody=\toks24
+\multlinegap=\skip52
+\multlinetaggap=\skip53
+\mathdisplay@stack=\toks25
+LaTeX Info: Redefining \[ on input line 2950.
+LaTeX Info: Redefining \] on input line 2951.
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/amsfonts/amssymb.sty
+Package: amssymb 2013/01/14 v3.01 AMS font symbols
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/amsfonts/amsfonts.sty
+Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
+\symAMSa=\mathgroup4
+\symAMSb=\mathgroup5
+LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
+LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
+(Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
+))
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/booktabs/booktabs.sty
+Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
+\heavyrulewidth=\dimen166
+\lightrulewidth=\dimen167
+\cmidrulewidth=\dimen168
+\belowrulesep=\dimen169
+\belowbottomsep=\dimen170
+\aboverulesep=\dimen171
+\abovetopsep=\dimen172
+\cmidrulesep=\dimen173
+\cmidrulekern=\dimen174
+\defaultaddspace=\dimen175
+\@cmidla=\count298
+\@cmidlb=\count299
+\@aboverulesep=\dimen176
+\@belowrulesep=\dimen177
+\@thisruleclass=\count300
+\@lastruleclass=\count301
+\@thisrulewidth=\dimen178
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/graphics/graphicx.sty
+Package: graphicx 2024/12/31 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/graphics/graphics.sty
+Package: graphics 2024/08/06 v1.4g Standard LaTeX Graphics (DPC,SPQR)
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/graphics/trig.sty
+Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: pdftex.def on input line 106.
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/graphics-def/pdftex.def
+File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
+))
+\Gin@req@height=\dimen179
+\Gin@req@width=\dimen180
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/hyperref/hyperref.sty
+Package: hyperref 2026-01-29 v7.01p Hypertext links for LaTeX
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
+Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
+Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
+Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
+)
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/infwarerr/infwarerr.sty
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+)
+Package pdftexcmds Info: \pdf@primitive is available.
+Package pdftexcmds Info: \pdf@ifprimitive is available.
+Package pdftexcmds Info: \pdfdraftmode found.
+))
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/hycolor/hycolor.sty
+Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/hyperref/nameref.sty
+Package: nameref 2026-01-29 v2.58 Cross-referencing by name of section
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/refcount/refcount.sty
+Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/gettitlestring/gettitlestring.s
+ty
+Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
+ (d:/TexLive/texlive/2026/texmf-dist/tex/latex/kvoptions/kvoptions.sty
+Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
+))
+\c@section@level=\count302
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/etoolbox/etoolbox.sty
+Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count303
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/stringenc/stringenc.sty
+Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
+)
+)
+\@linkdim=\dimen181
+\Hy@linkcounter=\count304
+\Hy@pagecounter=\count305
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/hyperref/pd1enc.def
+File: pd1enc.def 2026-01-29 v7.01p Hyperref: PDFDocEncoding definition (HO)
+Now handling font encoding PD1 ...
+... no UTF-8 mapping file for font encoding PD1
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/intcalc/intcalc.sty
+Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
+)
+\Hy@SavedSpaceFactor=\count306
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/hyperref/puenc.def
+File: puenc.def 2026-01-29 v7.01p Hyperref: PDF Unicode definition (HO)
+Now handling font encoding PU ...
+... no UTF-8 mapping file for font encoding PU
+)
+Package hyperref Info: Hyper figures OFF on input line 4201.
+Package hyperref Info: Link nesting OFF on input line 4206.
+Package hyperref Info: Hyper index ON on input line 4209.
+Package hyperref Info: Plain pages OFF on input line 4216.
+Package hyperref Info: Backreferencing OFF on input line 4221.
+Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
+Package hyperref Info: Bookmarks ON on input line 4468.
+\c@Hy@tempcnt=\count307
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/url/url.sty
+\Urlmuskip=\muskip18
+Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
+)
+LaTeX Info: Redefining \url on input line 4807.
+\XeTeXLinkMargin=\dimen182
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/bitset/bitset.sty
+Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty
+Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
+)
+))
+\Fld@menulength=\count308
+\Field@Width=\dimen183
+\Fld@charsize=\dimen184
+Package hyperref Info: Hyper figures OFF on input line 6084.
+Package hyperref Info: Link nesting OFF on input line 6089.
+Package hyperref Info: Hyper index ON on input line 6092.
+Package hyperref Info: backreferencing OFF on input line 6099.
+Package hyperref Info: Link coloring OFF on input line 6104.
+Package hyperref Info: Link coloring with OCG OFF on input line 6109.
+Package hyperref Info: PDF/A mode OFF on input line 6114.
+\Hy@abspage=\count309
+\c@Item=\count310
+\c@Hfootnote=\count311
+)
+Package hyperref Info: Driver (autodetected): hpdftex.
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/hyperref/hpdftex.def
+File: hpdftex.def 2026-01-29 v7.01p Hyperref driver for pdfTeX
+\Fld@listcount=\count312
+\c@bookmark@seq@number=\count313
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty
+Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
+)
+Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
+84.
+)
+\Hy@SectionHShift=\skip54
+) (d:/TexLive/texlive/2026/texmf-dist/tex/latex/caption/caption.sty
+Package: caption 2023/08/05 v3.6o Customizing captions (AR)
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/caption/caption3.sty
+Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
+\caption@tempdima=\dimen185
+\captionmargin=\dimen186
+\caption@leftmargin=\dimen187
+\caption@rightmargin=\dimen188
+\caption@width=\dimen189
+\caption@indent=\dimen190
+\caption@parindent=\dimen191
+\caption@hangindent=\dimen192
+Package caption Info: Standard document class detected.
+)
+\c@caption@flags=\count314
+\c@continuedfloat=\count315
+Package caption Info: hyperref package is loaded.
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/caption/subcaption.sty
+Package: subcaption 2023/07/28 v1.6b Sub-captions (AR)
+Package caption Info: New subtype `subfigure' on input line 238.
+\c@subfigure=\count316
+Package caption Info: New subtype `subtable' on input line 238.
+\c@subtable=\count317
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/enumitem/enumitem.sty
+Package: enumitem 2025/02/06 v3.11 Customized lists
+\labelindent=\skip55
+\enit@outerparindent=\dimen193
+\enit@toks=\toks26
+\enit@inbox=\box55
+\enit@count@id=\count318
+\enitdp@description=\count319
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/microtype/microtype.sty
+Package: microtype 2026/03/01 v3.2d Micro-typographical refinements (RS)
+\MT@toks=\toks27
+\MT@tempbox=\box56
+\MT@count=\count320
+LaTeX Info: Redefining \noprotrusionifhmode on input line 1084.
+LaTeX Info: Redefining \leftprotrusion on input line 1085.
+\MT@prot@toks=\toks28
+LaTeX Info: Redefining \rightprotrusion on input line 1104.
+LaTeX Info: Redefining \textls on input line 1449.
+\MT@outer@kern=\dimen194
+LaTeX Info: Redefining \microtypecontext on input line 2053.
+LaTeX Info: Redefining \textmicrotypecontext on input line 2070.
+\MT@listname@count=\count321
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/microtype/microtype-pdftex.def
+File: microtype-pdftex.def 2026/03/01 v3.2d Definitions specific to pdftex (RS)
+
+LaTeX Info: Redefining \lsstyle on input line 944.
+LaTeX Info: Redefining \lslig on input line 944.
+\MT@outer@space=\skip56
+)
+Package microtype Info: Loading configuration file microtype.cfg.
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/microtype/microtype.cfg
+File: microtype.cfg 2026/03/01 v3.2d microtype main configuration file (RS)
+)
+LaTeX Info: Redefining \microtypesetup on input line 3065.
+)
+Package hyperref Info: Option `colorlinks' set `true' on input line 20.
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
+File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count322
+)
+(./report.aux)
+\openout1 = `report.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+*geometry* verbose mode - [ preamble ] result:
+* driver: pdftex
+* paper: a4paper
+* layout: <same size as paper>
+* layoutoffset:(h,v)=(0.0pt,0.0pt)
+* modes: 
+* h-part:(L,W,R)=(72.26999pt, 452.9679pt, 72.26999pt)
+* v-part:(T,H,B)=(72.26999pt, 700.50687pt, 72.26999pt)
+* \paperwidth=597.50787pt
+* \paperheight=845.04684pt
+* \textwidth=452.9679pt
+* \textheight=700.50687pt
+* \oddsidemargin=0.0pt
+* \evensidemargin=0.0pt
+* \topmargin=-37.0pt
+* \headheight=12.0pt
+* \headsep=25.0pt
+* \topskip=11.0pt
+* \footskip=30.0pt
+* \marginparwidth=50.0pt
+* \marginparsep=10.0pt
+* \columnsep=10.0pt
+* \skip\footins=10.0pt plus 4.0pt minus 2.0pt
+* \hoffset=0.0pt
+* \voffset=0.0pt
+* \mag=1000
+* \@twocolumnfalse
+* \@twosidefalse
+* \@mparswitchfalse
+* \@reversemarginfalse
+* (1in=72.27pt=25.4mm, 1cm=28.453pt)
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+\scratchcounter=\count323
+\scratchdimen=\dimen195
+\scratchbox=\box57
+\nofMPsegments=\count324
+\nofMParguments=\count325
+\everyMPshowfont=\toks29
+\MPscratchCnt=\count326
+\MPscratchDim=\dimen196
+\MPnumerator=\count327
+\makeMPintoPDFobject=\count328
+\everyMPtoPDFconversion=\toks30
+) (d:/TexLive/texlive/2026/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
+85.
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
+e
+))
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/graphics/color.sty
+Package: color 2025/01/14 v1.3e Standard LaTeX Color (DPC)
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/graphics-cfg/color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package color Info: Driver file: pdftex.def on input line 149.
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/graphics/mathcolor.ltx))
+Package hyperref Info: Link coloring ON on input line 26.
+
+(./report.out) (./report.out)
+\@outlinefile=\write3
+\openout3 = `report.out'.
+
+Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: End \AtBeginDocument code.
+LaTeX Info: Redefining \microtypecontext on input line 26.
+Package microtype Info: Applying patch `item' on input line 26.
+Package microtype Info: Applying patch `toc' on input line 26.
+Package microtype Info: Applying patch `eqnum' on input line 26.
+Package microtype Info: Applying patch `footnote' on input line 26.
+Package microtype Info: Applying patch `verbatim' on input line 26.
+LaTeX Info: Redefining \microtypesetup on input line 26.
+Package microtype Info: Generating PDF output.
+Package microtype Info: Character protrusion enabled (level 2).
+Package microtype Info: Using default protrusion set `alltext'.
+Package microtype Info: Automatic font expansion enabled (level 2),
+(microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
+Package microtype Info: Using default expansion set `alltext-nott'.
+Package microtype Info: Patching command `\showhyphens'.
+Package microtype Info: No adjustment of tracking.
+Package microtype Info: No adjustment of interword spacing.
+Package microtype Info: No adjustment of character kerning.
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/microtype/mt-cmr.cfg
+File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
+(RS)
+)
+LaTeX Font Info:    Trying to load font information for U+msa on input line 29.
+
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/microtype/mt-msa.cfg
+File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 29.
+
+
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+(d:/TexLive/texlive/2026/texmf-dist/tex/latex/microtype/mt-msb.cfg
+File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
+) [1
+
+{d:/TexLive/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{d:/TexLi
+ve/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}]
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `cmtt' (encoding: T1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+
+Overfull \hbox (31.86298pt too wide) in paragraph at lines 38--39
+\T1/cmr/m/n/10.95 (-20) (\T1/cmtt/m/n/10.95 data/{train,test}/{closebody,farbod
+y,heads,mediumbody}/{animal,non-animal}\T1/cmr/m/n/10.95 (-20) ) and mapped
+ []
+
+
+Overfull \hbox (4.21407pt too wide) in paragraph at lines 38--39
+\T1/cmr/m/n/10.95 (-20) to four object-scale cat-e-gories: \T1/cmr/m/it/10.95 (
+-20) Head \T1/cmr/m/n/10.95 (-20) (\T1/cmtt/m/n/10.95 heads\T1/cmr/m/n/10.95 (-
+20) ), \T1/cmr/m/it/10.95 (-20) Near-Body \T1/cmr/m/n/10.95 (-20) (\T1/cmtt/m/n
+/10.95 closebody\T1/cmr/m/n/10.95 (-20) ), \T1/cmr/m/it/10.95 (-20) Middle-Body
+ \T1/cmr/m/n/10.95 (-20) (\T1/cmtt/m/n/10.95 mediumbody\T1/cmr/m/n/10.95 (-20) 
+),
+ []
+
+LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <12> not available
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 42.
+LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <10.95> not available
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 45.
+[2]
+<../code/results/behavioral/fig5_subject_402100526_original.png, id=118, 1111.0
+308pt x 341.5962pt>
+File: ../code/results/behavioral/fig5_subject_402100526_original.png Graphic fi
+le (type png)
+<use ../code/results/behavioral/fig5_subject_402100526_original.png>
+Package pdftex.def Info: ../code/results/behavioral/fig5_subject_402100526_orig
+inal.png  used on input line 103.
+(pdftex.def)             Requested size: 452.9679pt x 139.26828pt.
+<../code/results/behavioral/fig5_subject_402100559_original.png, id=120, 1111.0
+308pt x 341.5962pt>
+File: ../code/results/behavioral/fig5_subject_402100559_original.png Graphic fi
+le (type png)
+<use ../code/results/behavioral/fig5_subject_402100559_original.png>
+Package pdftex.def Info: ../code/results/behavioral/fig5_subject_402100559_orig
+inal.png  used on input line 110.
+(pdftex.def)             Requested size: 452.9679pt x 139.26828pt.
+<../code/results/behavioral/fig5_both_subjects_overlay_original.png, id=121, 11
+11.2717pt x 341.5962pt>
+File: ../code/results/behavioral/fig5_both_subjects_overlay_original.png Graphi
+c file (type png)
+<use ../code/results/behavioral/fig5_both_subjects_overlay_original.png>
+Package pdftex.def Info: ../code/results/behavioral/fig5_both_subjects_overlay_
+original.png  used on input line 117.
+(pdftex.def)             Requested size: 452.9679pt x 139.237pt.
+<../code/results/behavioral/fig5_group_human_original.png, id=122, 1111.2717pt 
+x 341.5962pt>
+File: ../code/results/behavioral/fig5_group_human_original.png Graphic file (ty
+pe png)
+<use ../code/results/behavioral/fig5_group_human_original.png>
+Package pdftex.def Info: ../code/results/behavioral/fig5_group_human_original.p
+ng  used on input line 124.
+(pdftex.def)             Requested size: 452.9679pt x 139.237pt.
+<../code/results/behavioral/fig5_group_human_all_conditions.png, id=123, 1111.2
+717pt x 341.5962pt>
+File: ../code/results/behavioral/fig5_group_human_all_conditions.png Graphic fi
+le (type png)
+<use ../code/results/behavioral/fig5_group_human_all_conditions.png>
+Package pdftex.def Info: ../code/results/behavioral/fig5_group_human_all_condit
+ions.png  used on input line 131.
+(pdftex.def)             Requested size: 452.9679pt x 139.237pt.
+ [3] [4 <../code/results/behavioral/fig5_subject_402100526_original.png> <../co
+de/results/behavioral/fig5_subject_402100559_original.png> <../code/results/beh
+avioral/fig5_both_subjects_overlay_original.png>] [5 <../code/results/behaviora
+l/fig5_group_human_original.png> <../code/results/behavioral/fig5_group_human_a
+ll_conditions.png>] [6]
+<../code/results/model_eval/svm_full_c2_cm_roc.png, id=158, 891.8118pt x 561.53
+79pt>
+File: ../code/results/model_eval/svm_full_c2_cm_roc.png Graphic file (type png)
+
+<use ../code/results/model_eval/svm_full_c2_cm_roc.png>
+Package pdftex.def Info: ../code/results/model_eval/svm_full_c2_cm_roc.png  use
+d on input line 207.
+(pdftex.def)             Requested size: 452.9679pt x 285.2238pt.
+<../code/results/model_eval/svm_full_c2_category_acc_conf.png, id=159, 1076.461
+65pt x 367.8543pt>
+File: ../code/results/model_eval/svm_full_c2_category_acc_conf.png Graphic file
+ (type png)
+<use ../code/results/model_eval/svm_full_c2_category_acc_conf.png>
+Package pdftex.def Info: ../code/results/model_eval/svm_full_c2_category_acc_co
+nf.png  used on input line 214.
+(pdftex.def)             Requested size: 452.9679pt x 154.78961pt.
+ [7{d:/TexLive/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.en
+c}] [8 <../code/results/model_eval/svm_full_c2_cm_roc.png> <../code/results/mod
+el_eval/svm_full_c2_category_acc_conf.png>]
+Overfull \hbox (7.94984pt too wide) in paragraph at lines 228--239
+ [][] 
+ []
+
+<../code/results/model_eval/mlp_tf_full_c2_cm_roc.png, id=179, 891.8118pt x 561
+.5379pt>
+File: ../code/results/model_eval/mlp_tf_full_c2_cm_roc.png Graphic file (type p
+ng)
+<use ../code/results/model_eval/mlp_tf_full_c2_cm_roc.png>
+Package pdftex.def Info: ../code/results/model_eval/mlp_tf_full_c2_cm_roc.png  
+used on input line 278.
+(pdftex.def)             Requested size: 452.9679pt x 285.2238pt.
+<../code/results/model_eval/mlp_tf_full_c2_category_acc_conf.png, id=180, 1076.
+46165pt x 367.8543pt>
+File: ../code/results/model_eval/mlp_tf_full_c2_category_acc_conf.png Graphic f
+ile (type png)
+<use ../code/results/model_eval/mlp_tf_full_c2_category_acc_conf.png>
+Package pdftex.def Info: ../code/results/model_eval/mlp_tf_full_c2_category_acc
+_conf.png  used on input line 285.
+(pdftex.def)             Requested size: 452.9679pt x 154.78961pt.
+[9] [10 <../code/results/model_eval/mlp_tf_full_c2_cm_roc.png>]
+Overfull \hbox (6.83975pt too wide) in paragraph at lines 313--322
+ [][] 
+ []
+
+[11 <../code/results/model_eval/mlp_tf_full_c2_category_acc_conf.png>] [12]
+<../code/results/model_eval/svm_pca95_cm_roc.png, id=220, 891.8118pt x 561.5379
+pt>
+File: ../code/results/model_eval/svm_pca95_cm_roc.png Graphic file (type png)
+<use ../code/results/model_eval/svm_pca95_cm_roc.png>
+Package pdftex.def Info: ../code/results/model_eval/svm_pca95_cm_roc.png  used 
+on input line 393.
+(pdftex.def)             Requested size: 452.9679pt x 285.2238pt.
+<../code/results/model_eval/svm_pca95_category_acc_conf.png, id=221, 1076.46165
+pt x 367.8543pt>
+File: ../code/results/model_eval/svm_pca95_category_acc_conf.png Graphic file (
+type png)
+<use ../code/results/model_eval/svm_pca95_category_acc_conf.png>
+Package pdftex.def Info: ../code/results/model_eval/svm_pca95_category_acc_conf
+.png  used on input line 400.
+(pdftex.def)             Requested size: 452.9679pt x 154.78961pt.
+
+[13] [14 <../code/results/model_eval/svm_pca95_cm_roc.png>]
+Overfull \hbox (39.0326pt too wide) in paragraph at lines 414--425
+ [][] 
+ []
+
+[15 <../code/results/model_eval/svm_pca95_category_acc_conf.png>]
+<../code/results/model_eval/mlp_pca95_cm_roc.png, id=248, 891.8118pt x 561.5379
+pt>
+File: ../code/results/model_eval/mlp_pca95_cm_roc.png Graphic file (type png)
+<use ../code/results/model_eval/mlp_pca95_cm_roc.png>
+Package pdftex.def Info: ../code/results/model_eval/mlp_pca95_cm_roc.png  used 
+on input line 468.
+(pdftex.def)             Requested size: 452.9679pt x 285.2238pt.
+<../code/results/model_eval/mlp_pca95_category_acc_conf.png, id=249, 1076.46165
+pt x 367.8543pt>
+File: ../code/results/model_eval/mlp_pca95_category_acc_conf.png Graphic file (
+type png)
+<use ../code/results/model_eval/mlp_pca95_category_acc_conf.png>
+Package pdftex.def Info: ../code/results/model_eval/mlp_pca95_category_acc_conf
+.png  used on input line 475.
+(pdftex.def)             Requested size: 452.9679pt x 154.78961pt.
+ [16] [17 <../code/results/model_eval/mlp_pca95_cm_roc.png> <../code/results/mo
+del_eval/mlp_pca95_category_acc_conf.png>]
+Overfull \hbox (6.83975pt too wide) in paragraph at lines 504--514
+ [][] 
+ []
+
+
+Overfull \hbox (1.27115pt too wide) in paragraph at lines 529--538
+ [][] 
+ []
+
+
+LaTeX Warning: Reference `tab:all_conditions_model_comp' on page 18 undefined o
+n input line 543.
+
+[18] [19]
+Overfull \hbox (4.11598pt too wide) in paragraph at lines 601--602
+\T1/cmr/m/n/10.95 (-20) Across al-most all con-di-tions and cat-e-gories, mean 
+con-fi-dence was higher on cor-rect tri-als/predictions
+ []
+
+[20]
+<../code/results/model_eval/accuracy_by_category_condition.png, id=289, 1184.86
+665pt x 338.58495pt>
+File: ../code/results/model_eval/accuracy_by_category_condition.png Graphic fil
+e (type png)
+<use ../code/results/model_eval/accuracy_by_category_condition.png>
+Package pdftex.def Info: ../code/results/model_eval/accuracy_by_category_condit
+ion.png  used on input line 643.
+(pdftex.def)             Requested size: 452.9679pt x 129.43857pt.
+<../code/results/model_eval/confidence_by_category_condition.png, id=290, 1185.
+228pt x 338.9463pt>
+File: ../code/results/model_eval/confidence_by_category_condition.png Graphic f
+ile (type png)
+<use ../code/results/model_eval/confidence_by_category_condition.png>
+Package pdftex.def Info: ../code/results/model_eval/confidence_by_category_cond
+ition.png  used on input line 650.
+(pdftex.def)             Requested size: 452.9679pt x 129.53534pt.
+<../code/results/model_eval/correct_vs_incorrect_confidence.png, id=291, 1041.0
+4935pt x 353.03896pt>
+File: ../code/results/model_eval/correct_vs_incorrect_confidence.png Graphic fi
+le (type png)
+<use ../code/results/model_eval/correct_vs_incorrect_confidence.png>
+Package pdftex.def Info: ../code/results/model_eval/correct_vs_incorrect_confid
+ence.png  used on input line 657.
+(pdftex.def)             Requested size: 452.9679pt x 153.60841pt.
+ [21 <../code/results/model_eval/accuracy_by_category_condition.png>]
+[22 <../code/results/model_eval/confidence_by_category_condition.png> <../code/
+results/model_eval/correct_vs_incorrect_confidence.png>]
+Overfull \hbox (29.10571pt too wide) in paragraph at lines 688--690
+\T1/cmr/m/n/10.95 (-20) in-struc-tions, and post-decision mon-i-tor-ing, wherea
+s model con-fi-dence ($\OML/cmm/m/it/10.95 C[] \OT1/cmr/m/n/10.95 (-20) = []\OM
+S/cmsy/m/n/10.95 f\OML/cmm/m/it/10.95 P[]\OT1/cmr/m/n/10.95 (-20) (\OML/cmm/m/i
+t/10.95 x\OT1/cmr/m/n/10.95 (-20) )\OML/cmm/m/it/10.95 ; P[]\OT1/cmr/m/n/10.95 
+(-20) (\OML/cmm/m/it/10.95 x\OT1/cmr/m/n/10.95 (-20) )\OMS/cmsy/m/n/10.95 g 2
+ []
+
+[23] [24] (./report.aux)
+ ***********
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+ ***********
+
+
+LaTeX Warning: There were undefined references.
+
+
+Package rerunfilecheck Warning: File `report.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+Package rerunfilecheck Info: Checksums for `report.out':
+(rerunfilecheck)             Before: 3B4E013E127A1476A1B2376C9771B210;6606
+(rerunfilecheck)             After:  AA0094D914F9B9DA5F5A5AF4116E6E78;6790.
+ ) 
+Here is how much of TeX's memory you used:
+ 14868 strings out of 467525
+ 240102 string characters out of 5418992
+ 700747 words of memory out of 5000000
+ 43145 multiletter control sequences out of 15000+600000
+ 663855 words of font info for 276 fonts, out of 8000000 for 9000
+ 1141 hyphenation exceptions out of 8191
+ 75i,14n,79p,2121b,732s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<d:/TexLive/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb
+><d:/TexLive/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><
+d:/TexLive/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb><d:
+/TexLive/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb><d:/T
+exLive/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><d:/Tex
+Live/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb><d:/TexLiv
+e/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><d:/TexLive/t
+exlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb><d:/TexLive/texl
+ive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><d:/TexLive/texli
+ve/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb><d:/TexLive/texlive
+/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><d:/TexLive/texlive/2
+026/texmf-dist/fonts/type1/public/cm-super/sfbi1095.pfb><d:/TexLive/texlive/202
+6/texmf-dist/fonts/type1/public/cm-super/sfbx0800.pfb><d:/TexLive/texlive/2026/
+texmf-dist/fonts/type1/public/cm-super/sfbx1000.pfb><d:/TexLive/texlive/2026/te
+xmf-dist/fonts/type1/public/cm-super/sfbx1095.pfb><d:/TexLive/texlive/2026/texm
+f-dist/fonts/type1/public/cm-super/sfbx1200.pfb><d:/TexLive/texlive/2026/texmf-
+dist/fonts/type1/public/cm-super/sfbx1440.pfb><d:/TexLive/texlive/2026/texmf-di
+st/fonts/type1/public/cm-super/sfrm0500.pfb><d:/TexLive/texlive/2026/texmf-dist
+/fonts/type1/public/cm-super/sfrm0600.pfb><d:/TexLive/texlive/2026/texmf-dist/f
+onts/type1/public/cm-super/sfrm0700.pfb><d:/TexLive/texlive/2026/texmf-dist/fon
+ts/type1/public/cm-super/sfrm0800.pfb><d:/TexLive/texlive/2026/texmf-dist/fonts
+/type1/public/cm-super/sfrm1000.pfb><d:/TexLive/texlive/2026/texmf-dist/fonts/t
+ype1/public/cm-super/sfrm1095.pfb><d:/TexLive/texlive/2026/texmf-dist/fonts/typ
+e1/public/cm-super/sfrm1200.pfb><d:/TexLive/texlive/2026/texmf-dist/fonts/type1
+/public/cm-super/sfrm1728.pfb><d:/TexLive/texlive/2026/texmf-dist/fonts/type1/p
+ublic/cm-super/sfti1000.pfb><d:/TexLive/texlive/2026/texmf-dist/fonts/type1/pub
+lic/cm-super/sfti1095.pfb><d:/TexLive/texlive/2026/texmf-dist/fonts/type1/publi
+c/cm-super/sftt1095.pfb><d:/TexLive/texlive/2026/texmf-dist/fonts/type1/public/
+cm-super/sftt1200.pfb>
+Output written on report.pdf (24 pages, 3285623 bytes).
+PDF statistics:
+ 472 PDF objects out of 1000 (max. 8388607)
+ 351 compressed objects within 4 object streams
+ 98 named destinations out of 1000 (max. 500000)
+ 55537 words of extra memory for PDF output out of 61914 (max. 10000000)
+
